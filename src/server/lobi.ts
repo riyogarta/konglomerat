@@ -6,7 +6,9 @@ import type { PesanKlien, PesanServer } from './pesan.js';
 import { PESAN_DEPAN } from './pesan.js';
 import { buatKode, rapikanKode, rapikanNama, ruangHarusDihapus, type HasilRuang, type Kabar, type Ruang } from './ruang.js';
 import { aturJumlahKursi, aturOpsi, aturSiap, aturWaktu, buatRuang, gabung, isiBot, keluar, keRuangTunggu, kosongkan, mulai } from './tunggu.js';
-import { ambilKembali, botDitunggu, gantiBot, langkahBot, langkahPemain, putus, rondeBaru, sambung } from './permainan.js';
+import {
+  ambilKembali, botDitunggu, cekPutus, gantiBot, langkahBot, langkahPemain, putus, rondeBaru, sambung, tenggangBerikut,
+} from './permainan.js';
 import { cekTenggat } from './tenggat.js';
 import { tenggatBerikut } from './waktu.js';
 import { cekKotak, okBasi, okKotak } from './kotak.js';
@@ -245,8 +247,9 @@ export class Lobi {
   /** Jalankan bot dan waktu habis yang sudah waktunya. Dipanggil server secara berkala. */
   detak(): void {
     for (const r of [...this.ruang.values()]) {
-      const kabar: Kabar[] = [];
-      let ada = false;
+      const kabar: Kabar[] = cekPutus(r, this.o.jam());
+      let ada = kabar.length > 0;
+      if (ada) r.versi++;
       for (let n = 0; n < MAKS_LANGKAH_DETAK; n++) {
         const jam = this.o.jam();
         if (cekKotak(r, jam)) {
@@ -276,6 +279,7 @@ export class Lobi {
       if (x !== null && (t === null || x < t)) t = x;
     };
     for (const r of this.ruang.values()) {
+      min(tenggangBerikut(r));
       if (r.tahap !== 'main' || r.waktu.berhentiSejak !== null) continue;
       min(tenggatBerikut(r));
       if (botDitunggu(r) !== null) min(r.botBoleh);

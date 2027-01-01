@@ -11,7 +11,7 @@ import { langkahSah } from '../src/aturan/sah.js';
 import { pandangan } from '../src/bot/pandangan.js';
 import { bank, jalan, meja, siapkan, tangan } from './bantu.js';
 import { aturJumlahKursi, buatRuang, gabung, isiBot } from '../src/server/tunggu.js';
-import { botDitunggu, gantiBot, langkahBot, langkahPemain, pasangKeadaan, putus } from '../src/server/permainan.js';
+import { botDitunggu, cekPutus, gantiBot, langkahBot, langkahPemain, pasangKeadaan, putus, TENGGANG_PUTUS } from '../src/server/permainan.js';
 import { cekTenggat } from '../src/server/tenggat.js';
 import { perbaruiWaktu, sisaWaktu, tenggatBerikut } from '../src/server/waktu.js';
 import { cekKotak, kotakTerbuka, okKotak, TEKS_TAHAN, WAKTU_KOTAK } from '../src/server/kotak.js';
@@ -311,6 +311,7 @@ describe('kotak langsung muncul, permainan tidak menunggu', () => {
     const r3 = ruangMain(siapkan(3));
     pasangKeadaan(r3, keadaanRazia(), 0);
     putus(r3, 1, 3000);
+    cekPutus(r3, 3000 + TENGGANG_PUTUS);
     expect(r3.keadaan!.kotak).toEqual([]);
   });
 });

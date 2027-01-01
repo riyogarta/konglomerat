@@ -32,6 +32,8 @@ export interface KursiRuang {
   terhubung: boolean;
   /** Kursi manusia yang sedang dimainkan bot sementara. */
   diganti: boolean;
+  /** Saat sambungan pemain putus selama permainan, menunggu tenggang sebelum diganti bot. null kalau tidak. */
+  putusSejak?: number | null;
   /** Pemain sudah minta kursinya kembali, menunggu giliran bot selesai. */
   mintaKembali: boolean;
   /** nomorGiliran terakhir saat bot sementara melangkah pada giliran kursi ini sendiri, -1 kalau belum. */
@@ -100,7 +102,7 @@ export function waktuAwal(): Waktu {
 export function kursiKosong(urutan = -1): KursiRuang {
   return {
     jenis: 'kosong', nama: '', token: null, urutan, siap: false, siapRonde: false, terhubung: false,
-    diganti: false, mintaKembali: false, botGiliran: -1, pengganti: false, ingat: {},
+    diganti: false, putusSejak: null, mintaKembali: false, botGiliran: -1, pengganti: false, ingat: {},
   };
 }
 

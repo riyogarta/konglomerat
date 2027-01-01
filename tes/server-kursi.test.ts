@@ -6,7 +6,8 @@ import { idDek } from '../src/aturan/kartu.js';
 import { siapkan, tangan } from './bantu.js';
 import { aturSiap, buatRuang, gabung, isiBot, aturJumlahKursi, keluar, mulai, aturOpsi } from '../src/server/tunggu.js';
 import {
-  ambilKembali, berhenti, botDitunggu, gantiBot, langkahBot, langkahPemain, pasangKeadaan, putus, rondeBaru, sambung,
+  ambilKembali, berhenti, botDitunggu, cekPutus, gantiBot, langkahBot, langkahPemain, pasangKeadaan, putus, rondeBaru, sambung,
+  TENGGANG_PUTUS,
 } from '../src/server/permainan.js';
 import { NAMA_BOT, type Ruang } from '../src/server/ruang.js';
 import { perbaruiWaktu } from '../src/server/waktu.js';
@@ -34,7 +35,11 @@ describe('bot sementara dan ambil kembali kursi', () => {
     tangan(k, 0, ['u01', 'u02', 'u03', 'p01']);
     tangan(k, 1, ['u04']);
     const r = ruangMain(k);
-    const kabar = putus(r, 0, 0);
+    expect(putus(r, 0, 0)).toEqual([]);
+    expect(r.kursi[0].diganti).toBe(false);
+    expect(cekPutus(r, TENGGANG_PUTUS - 1)).toEqual([]);
+    expect(botDitunggu(r)).toBeNull();
+    const kabar = cekPutus(r, TENGGANG_PUTUS);
     expect(kabar.map((x) => x.teks)).toContain('A terputus, sekarang dimainkan bot.');
     expect(r.kursi[0].diganti).toBe(true);
     expect(botDitunggu(r)).toBe(0);
@@ -58,8 +63,20 @@ describe('bot sementara dan ambil kembali kursi', () => {
     k.giliran = 1;
     const r = ruangMain(k);
     putus(r, 0, 0);
+    cekPutus(r, TENGGANG_PUTUS);
     sambung(r, 0, 0);
     expect(r.kursi[0].diganti).toBe(false);
+  });
+
+  it('tersambung lagi dalam 10 detik: kursi tidak pernah dimainkan bot, tanpa pengumuman', () => {
+    const k = siapkan(2);
+    tangan(k, 0, ['u01']);
+    const r = ruangMain(k);
+    putus(r, 0, 0);
+    expect(sambung(r, 0, TENGGANG_PUTUS - 1).map((x) => x.teks)).toEqual([]);
+    expect(cekPutus(r, TENGGANG_PUTUS * 2)).toEqual([]);
+    expect(r.kursi[0].diganti).toBe(false);
+    expect(botDitunggu(r)).toBeNull();
   });
 
   it('pembuat ruang mengganti pemain diam; pemain itu mengambil kursinya lagi', () => {
@@ -172,6 +189,7 @@ describe('Ronde Baru', () => {
     expect(rondeBaru(r, 0, 0).ok).toBe(false);
     selesaiDenganPemenang(r, 2);
     putus(r, 1, 0);
+    cekPutus(r, TENGGANG_PUTUS);
     expect(rondeBaru(r, 0, 0).ok).toBe(true);
     expect(r.tahap).toBe('main');
     expect(r.keadaan!.giliran).toBe(2);

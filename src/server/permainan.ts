@@ -140,23 +140,53 @@ export function aturBerhenti(r: Ruang, jam: number): Kabar[] {
   return [];
 }
 
-/** Pemain putus koneksi. Selama permainan kursinya dimainkan bot sementara (8). */
+/** Lama sambungan boleh putus sebelum kursinya dimainkan bot (keputusan pemilik gim 2 Januari 2027). */
+export const TENGGANG_PUTUS = 10_000;
+
+/**
+ * Pemain putus koneksi. Selama permainan kursinya dimainkan bot sementara (8),
+ * tetapi baru setelah TENGGANG_PUTUS tanpa sambungan (lihat cekPutus).
+ */
 export function putus(r: Ruang, s: number, jam: number): Kabar[] {
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia' || !c.terhubung) return [];
   c.terhubung = false;
+  if (r.tahap !== 'tunggu' && !c.diganti) c.putusSejak = jam;
+  aturPembuat(r);
+  return aturBerhenti(r, jam);
+}
+
+/** Kursi yang putus lebih lama dari tenggang mulai dimainkan bot sementara. */
+export function cekPutus(r: Ruang, jam: number): Kabar[] {
   const kabar: Kabar[] = [];
-  if (r.tahap !== 'tunggu' && !c.diganti) {
+  for (const c of r.kursi) {
+    if (c.jenis !== 'manusia' || c.putusSejak == null) continue;
+    if (c.terhubung || c.diganti || r.tahap === 'tunggu') {
+      c.putusSejak = null;
+      continue;
+    }
+    if (berhenti(r) || jam < c.putusSejak + TENGGANG_PUTUS) continue;
+    c.putusSejak = null;
     c.diganti = true;
     c.mintaKembali = false;
     c.botGiliran = -1;
     kabar.push({ untuk: null, teks: `${c.nama} terputus, sekarang dimainkan bot.` });
   }
-  aturPembuat(r);
   // Kursi yang dimainkan bot tidak ditunggu menekan OK.
-  aturKotak(r, jam);
-  kabar.push(...aturBerhenti(r, jam));
+  if (kabar.length) aturKotak(r, jam);
   return kabar;
+}
+
+/** Saat tenggang putus terdekat berakhir, atau null. */
+export function tenggangBerikut(r: Ruang): number | null {
+  if (r.tahap === 'tunggu' || berhenti(r)) return null;
+  let t: number | null = null;
+  for (const c of r.kursi) {
+    if (c.jenis !== 'manusia' || c.putusSejak == null || c.terhubung || c.diganti) continue;
+    const x = c.putusSejak + TENGGANG_PUTUS;
+    if (t === null || x < t) t = x;
+  }
+  return t;
 }
 
 /**
@@ -167,8 +197,10 @@ export function sambung(r: Ruang, s: number, jam: number): Kabar[] {
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia') return [];
   const kabar: Kabar[] = [];
-  if (!c.terhubung) kabar.push({ untuk: null, teks: `${c.nama} kembali.` });
+  // Kembali dalam tenggang: tidak ada yang berubah, tidak perlu diumumkan.
+  if (!c.terhubung && c.putusSejak == null) kabar.push({ untuk: null, teks: `${c.nama} kembali.` });
   c.terhubung = true;
+  c.putusSejak = null;
   if (c.diganti) {
     if (r.tahap === 'main') c.mintaKembali = true;
     else c.diganti = false;
