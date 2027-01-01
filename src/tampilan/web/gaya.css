@@ -69,13 +69,13 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 .kosong{color:#cdeae8;font-size:13px}
 
 /* Catatan permainan: tempat tetap tepat di atas kartu tangan */
-#jalan{flex:none;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:68px;overflow:hidden;background:#062f36;padding:0 12px 6px;font-size:14px;line-height:20px;border-top:2px solid #17707b;text-align:left}
+#jalan{flex:none;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:78px;overflow:hidden;background:#062f36;padding:0 12px 6px;font-size:14px;line-height:20px;border-top:10px solid #062f36;box-shadow:0 -2px 0 #17707b;text-align:left}
 #jalan div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9dad8}
 #jalan div.baru{color:#fff;font-weight:800;white-space:normal;max-height:40px}
 /* Batas antargiliran (Revisi 2 nomor 19): garis tipis dan tulisan redup */
 #jalan div.gil{color:#7fb3b0;font-weight:700;font-size:13px;border-top:1px solid #ffffff2e;margin-top:2px}
 .riwayat li.gil{color:#9fc4c4;font-size:13px;font-weight:700;list-style:none;border-top:1px solid #ffffff33;padding-top:5px;margin-top:4px}
-@media(min-height:700px){#jalan{height:88px}}
+@media(min-height:700px){#jalan{height:98px}}
 .riwayat{margin:0;padding-left:24px;display:grid;gap:7px;font-size:15px;line-height:1.35}
 
 /* Tangan: tetap di tempat, kartu kecil (gambar, nilai, nama) */
