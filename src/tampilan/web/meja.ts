@@ -40,6 +40,8 @@ export function pasangSumber(sumber: SumberMeja): void {
   if (!terpasang.has(app)) {
     terpasang.add(app);
     app.addEventListener('click', ketuk);
+    app.addEventListener('scroll', (e) => { if ((e.target as Element).id === 'kartu') aturTepi(); }, true);
+    window.addEventListener('resize', aturTepi);
     app.addEventListener('change', (e) => {
       const s = e.target as HTMLSelectElement;
       if (S.sumber && s.dataset?.ke) S.keBagi[s.dataset.ke] = +s.value;
@@ -175,6 +177,15 @@ function gambar(): void {
     : '<div class="baru">Permainan dimulai.</div>';
 
   $('kartu').innerHTML = aku.tangan.map((id) => htmlKartu(id, { kecil: true })).join('') || '<span class="kosong">Tanganmu kosong.</span>';
+  aturTepi();
+}
+
+/** Tepi baris kartu tangan dipudarkan di sisi yang masih menyimpan kartu, tanda bahwa baris bisa digeser. */
+function aturTepi(): void {
+  const k = document.getElementById('kartu');
+  if (!k) return;
+  k.classList.toggle('kiri', k.scrollLeft > 2);
+  k.classList.toggle('kanan', k.scrollWidth - k.clientWidth - k.scrollLeft > 2);
 }
 
 // ---------- Lembar keterangan ----------

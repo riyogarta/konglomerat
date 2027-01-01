@@ -46,6 +46,9 @@ export function pesan(t: string): void {
   const p = document.getElementById('pesan');
   if (!p) return;
   p.textContent = t;
+  // Di meja kabar menutupi catatan permainan (isinya sama), bukan tombol di bagian atas.
+  const j = document.getElementById('jalan');
+  p.style.top = j ? Math.max(8, j.getBoundingClientRect().top + 4) + 'px' : '';
   p.classList.add('b');
   clearTimeout(jamPesan);
   jamPesan = window.setTimeout(() => p.classList.remove('b'), 3200);
