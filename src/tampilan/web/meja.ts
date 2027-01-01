@@ -44,7 +44,7 @@ export function pasangSumber(sumber: SumberMeja): void {
   const app = $('app');
   app.innerHTML = '<div id="status" hidden></div><div id="lawan"></div><div id="atas"></div><div id="tengah"></div>' +
     '<button id="jalan" aria-label="Jalannya permainan. Ketuk untuk riwayat lengkap"></button>' +
-    '<div id="tangan"><div id="kartu"></div></div>' +
+    '<div id="tangan"><div id="jumlahTangan" aria-live="polite"></div><div id="kartu"></div></div>' +
     '<div id="tirai"><div id="lembar" role="dialog" aria-modal="true"></div></div>' +
     '<div id="kotak" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="kotakJudul"></div></div>';
   S.lembarWajib = false;
@@ -276,6 +276,9 @@ function gambar(): void {
     ? v.log.slice(-4).map((x, i, a) => `<div class="${[i === a.length - 1 ? 'baru' : '', barisGiliran(x) ? 'gil' : ''].filter(Boolean).join(' ')}">${teksCatat(v, x)}</div>`).join('')
     : '<div class="baru">Permainan dimulai.</div>';
 
+  // Jumlah kartu di tangan sendiri, supaya tidak perlu dihitung dengan menggeser baris kartu.
+  const nTangan = aku.tangan.length;
+  $('jumlahTangan').innerHTML = `Tanganmu <b>${nTangan}</b> kartu` + (nTangan > 7 ? ` <span class="lebih">(batas 7, lebih ${nTangan - 7})</span>` : '');
   $('kartu').innerHTML = aku.tangan.map((id) => htmlKartu(id, { kecil: true })).join('') || '<span class="kosong">Tanganmu kosong.</span>';
   aturTepi();
 }

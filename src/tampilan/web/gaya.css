@@ -80,6 +80,8 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 
 /* Tangan: tetap di tempat, kartu kecil (gambar, nilai, nama) */
 #tangan{flex:none;background:#083d45;padding:5px 0 calc(7px + env(safe-area-inset-bottom,0px))}
+#jumlahTangan{padding:0 12px 3px;font-size:13px;opacity:.85}
+#jumlahTangan .lebih{color:#ffd166;font-weight:600}
 #kartu{display:flex;gap:6px;overflow-x:auto;padding:3px 10px;scroll-snap-type:x proximity;scrollbar-width:none}
 #kartu>.kosong{padding:10px 0}
 #kartu.kanan{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 40px),#0000);mask-image:linear-gradient(to right,#000 calc(100% - 40px),#0000)}
