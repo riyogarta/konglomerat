@@ -78,9 +78,6 @@ export interface AksiBerjalan {
   lunasan: boolean;
   /** Hasil per sasaran untuk catatan langkah. Pemain ditulis @kursi, layar mengganti dengan nama. */
   hasil: string[];
-  /** Kotak pemberitahuan yang dikumpulkan selama aksi ini berjalan. Baru diberikan saat aksi selesai,
-   *  supaya semua korban (misalnya Inflasi) ditunggu bersamaan. Opsional untuk data lama. */
-  kotak?: Kotak[];
 }
 
 /** Peninjauan Kembali yang sedang menunggu balasan (7.13). */
@@ -116,14 +113,18 @@ export interface Simpanan {
 }
 
 /**
- * Kotak pemberitahuan untuk pemain yang hartanya diambil (Revisi 2 nomor 5). Hanya untuk layar
- * kursi itu; teks memakai @kursi seperti log. Server menahan permainan sampai kotak di-OK
- * (paling lama 20 detik) dan membuang kotak untuk bot atau kursi yang dimainkan bot.
+ * Kotak pemberitahuan untuk pemain yang hartanya diambil (Revisi 2 nomor 5, keputusan pemilik
+ * pengganti). Hanya untuk layar kursi itu; teks memakai @kursi seperti log. Kotak masuk saat efeknya
+ * terjadi. Permainan tidak menunggu OK; hanya giliran kursi itu sendiri yang tertahan (lihat
+ * src/server/kotak.ts). Server membuang kotak untuk bot atau kursi yang dimainkan bot.
  */
 export interface Kotak {
   kursi: number;
   teks: string;
   nomor: number;
+  /** Dianggap OK karena kursinya sedang ditanya; teksnya tampil di atas jendela pertanyaan
+   *  sampai pertanyaannya selesai. Diisi server. */
+  tanya?: boolean;
 }
 
 export interface Keadaan {
@@ -210,21 +211,12 @@ export function buatPermainan(nama: string[], opsi: Opsi, benih: number, pemainP
 }
 
 /**
- * Tambah satu kotak pemberitahuan untuk kursi s. Selama ada aksi berjalan, kotaknya dikumpulkan
- * dulu di aksi itu dan baru diberikan saat aksi selesai (keluarkanKotak).
+ * Tambah satu kotak pemberitahuan untuk kursi s, langsung saat efeknya terjadi, juga di tengah aksi
+ * (korban pertama Rampok melihatnya sebelum korban berikutnya diproses).
  */
 export function beriKotak(k: Keadaan, s: number, teks: string): void {
-  if (k.aksi) {
-    (k.aksi.kotak ??= []).push({ kursi: s, teks, nomor: 0 });
-    return;
-  }
   k.nomorKotak = (k.nomorKotak ?? 0) + 1;
   (k.kotak ??= []).push({ kursi: s, teks, nomor: k.nomorKotak });
-}
-
-/** Berikan kotak yang dikumpulkan satu aksi. Dipanggil setelah k.aksi dikosongkan. */
-export function keluarkanKotak(k: Keadaan, daftar: Kotak[] | undefined): void {
-  for (const x of daftar ?? []) beriKotak(k, x.kursi, x.teks);
 }
 
 /** Salinan dalam. Fungsi aturan selalu bekerja pada salinan. */

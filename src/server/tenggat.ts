@@ -6,14 +6,13 @@ import { akhiriGiliranPaksa } from '../aturan/giliran.js';
 import { kursiDitanya } from '../aturan/keadaan.js';
 import type { Kabar, Ruang } from './ruang.js';
 import { berhenti, pasangKeadaan } from './permainan.js';
-import { ditanyaLain, pilihanWaktuHabis } from './waktu.js';
-import { adaKotak } from './kotak.js';
+import { ditahanKotak, ditanyaLain, pilihanWaktuHabis } from './waktu.js';
 
 /** Satu pilihan server untuk jam yang sudah habis. jalan = true kalau keadaan berubah. */
 export function cekTenggat(r: Ruang, jam: number): { jalan: boolean; kabar: Kabar[] } {
   const k = r.keadaan;
   const w = r.waktu;
-  if (r.tahap !== 'main' || !k || k.fase === 'selesai' || berhenti(r) || adaKotak(r)) return { jalan: false, kabar: [] };
+  if (r.tahap !== 'main' || !k || k.fase === 'selesai' || berhenti(r)) return { jalan: false, kabar: [] };
   const lain = ditanyaLain(k);
 
   // Pemain lain yang sedang ditanya kehabisan waktu.
@@ -28,7 +27,8 @@ export function cekTenggat(r: Ruang, jam: number): { jalan: boolean; kabar: Kaba
     w.tenggatGiliran = null;
     w.sisaGiliran = 0;
   }
-  if (w.habis && w.giliranKe === k.nomorGiliran && !lain.length) {
+  // Pemain giliran yang kotak pemberitahuannya masih terbuka tidak dipilihkan dulu (kotak.ts).
+  if (w.habis && w.giliranKe === k.nomorGiliran && !lain.length && !ditahanKotak(k)) {
     const s = k.giliran;
     const ditunggu = k.tanya ? kursiDitanya(k).includes(s) : !k.aksi && !k.pk;
     if (ditunggu) return jalankan(r, s, jam, null);

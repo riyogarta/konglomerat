@@ -129,7 +129,7 @@ export type PesanServer =
    */
   | {
       t: 'meja'; versi: number; pandangan: Pandangan; sah: Langkah[]; sisaWaktu: number | null; logAwal: number;
-      /** Milidetik sampai kotak pemberitahuan di-OK otomatis, null kalau tidak sedang menunggu. */
+      /** Milidetik sampai kotak pemberitahuan kursi ini tertutup sendiri, null kalau tidak ada kotak terbuka. */
       sisaKotak?: number | null;
     }
   /** Catatan permainan lengkap (jawaban untuk 'catatan'). */

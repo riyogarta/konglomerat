@@ -133,9 +133,17 @@ function gambarSisa(): void {
 
 // ---------- Kotak pemberitahuan (harta diambil) ----------
 
-/** Kotak untuk kursi ini yang belum di-OK. */
+/**
+ * Kotak untuk kursi ini yang belum di-OK. Saat kursi ini sedang ditanya, kotaknya tidak tampil
+ * di sini tetapi di atas jendela pertanyaan (kepalaTanya), supaya tidak menghalangi menjawab.
+ */
 function kotakSaya() {
-  return (S.v.kotak ?? []).filter((x) => x.kursi === S.v.kursi && x.nomor > S.okKotak);
+  if (S.v.tanya) {
+    // Dianggap OK: teksnya sudah tampil di jendela pertanyaan dan tidak muncul lagi sesudahnya.
+    for (const x of S.v.kotak ?? []) if (x.kursi === S.v.kursi) S.okKotak = Math.max(S.okKotak, x.nomor);
+    return [];
+  }
+  return (S.v.kotak ?? []).filter((x) => x.kursi === S.v.kursi && !x.tanya && x.nomor > S.okKotak);
 }
 
 /** Saat kotak di-OK otomatis: dari server, atau 20 detik sejak kotak terakhir pertama terlihat. */
@@ -186,23 +194,18 @@ function tutupKotak(kirim: boolean): void {
   gambarStatus();
 }
 
-/** Baris keadaan kursi: berhenti sementara, kursi sendiri sedang dimainkan bot, atau menunggu pemain menekan OK. */
+/** Baris keadaan kursi: berhenti sementara, atau kursi sendiri sedang dimainkan bot. */
 function gambarStatus(): void {
   const r = S.ruang;
   const el = $('status');
   let isi = '';
   const v = S.v;
-  const tunggu = (v.ditungguKotak ?? []).filter((i) => i !== v.kursi);
   const pj = v.pemain[v.kursi]?.penjara ?? 0;
   if (r?.berhenti) isi = '<span>Permainan berhenti sementara sampai ada pemain yang kembali.</span>';
   else if (r?.kursi[r.kursiSaya]?.diganti)
     isi = r.mintaKembali
       ? '<span>Kursimu diambil lagi setelah giliran bot selesai.</span>'
       : '<span>Kursimu sekarang dimainkan bot.</span><button class="t p" id="ambilKembali">Ambil kembali</button>';
-  else if (tunggu.length) {
-    const nama = tunggu.map((i) => esc(v.pemain[i]?.nama ?? '?'));
-    isi = `<span role="status">Menunggu ${nama.length > 1 ? `${nama.slice(0, -1).join(', ')} dan ${nama.at(-1)}` : nama[0]}...</span>`;
-  }
   // Kursi sendiri di penjara (Revisi 2 nomor 10): tanda tetap sampai hukumannya habis.
   if (pj > 0 && v.fase !== 'selesai')
     isi = `<span id="penjaraku" role="status"><b class="pj">Penjara</b> Kamu di penjara. ${pj > 1 ? `${pj} giliranmu berikutnya` : 'Giliranmu berikutnya'} dilewati.</span>` + isi;

@@ -20,6 +20,8 @@
 #kotak p{margin:0;font-size:17px;line-height:1.4}
 #kotak .sub{font-size:14px;color:#cdeae8}
 #kotak .t{width:100%;min-height:48px;font-size:17px}
+.kotakTanya{display:grid;gap:6px;margin:0 0 10px;padding:10px 12px;border:2px solid #ffb45e;border-radius:12px;background:#0f5b65}
+.kotakTanya p{margin:0;font-size:15px;line-height:1.35}
 
 /* Bersama */
 #depan,#tunggu,#menang{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}

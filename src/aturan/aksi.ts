@@ -3,7 +3,7 @@
 
 import { kartu, idAksi } from './kartu.js';
 import { INFO_WARNA } from './warna.js';
-import { MAKS_LETAK, keluarkanKotak, urutanLawan, type AksiBerjalan, type Keadaan } from './keadaan.js';
+import { MAKS_LETAK, urutanLawan, type AksiBerjalan, type Keadaan } from './keadaan.js';
 import {
   adaSasaran,
   beriUlangTahun,
@@ -252,7 +252,6 @@ function selesaiAksi(k: Keadaan): void {
   const x = k.aksi!;
   k.aksi = null;
   k.tanya = null;
-  keluarkanKotak(k, x.kotak);
   k.transit = k.transit.filter((i) => i !== x.kartu);
   if (x.jenis === 'inflation') inflasiTerjadi(k, x.kartu, x.kumpul);
   else k.buangan.push(x.kartu);

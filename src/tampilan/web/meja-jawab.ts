@@ -6,7 +6,7 @@ import { kartu } from '../../aturan/kartu.js';
 import { INFO_WARNA } from '../../aturan/warna.js';
 import { esc, htmlKartu } from '../kartu.js';
 import { judulTanya, pilihanJawab } from '../pilihan.js';
-import { jumlah, namaPilihan, namaWarna, nilai, nilaiAset, setBeda } from './meja-html.js';
+import { jumlah, namaPilihan, namaWarna, nilai, nilaiAset, setBeda, teksCatat } from './meja-html.js';
 import { buka, S, saya, tombol, tutup } from './meja-keadaan.js';
 
 export function aturLembarWajib(): void {
@@ -44,7 +44,12 @@ export function bukaUlangWajib(): void {
 export function kepalaTanya(): string {
   const v = S.v;
   const t = v.tanya!;
-  let isi = `<h2>${esc(judulTanya(v))}</h2>`;
+  // Kotak pemberitahuan yang belum di-OK saat kursi ini ditanya: teksnya di atas pertanyaan.
+  const kotak = (v.kotak ?? []).filter((x) => x.kursi === v.kursi);
+  let isi = kotak.length
+    ? `<div id="kotakTanya" class="kotakTanya" role="status">${kotak.map((x) => `<p>${teksCatat(v, x.teks)}</p>`).join('')}</div>`
+    : '';
+  isi += `<h2>${esc(judulTanya(v))}</h2>`;
   const kartuAksi = t.jenis === 'balasPK' ? v.pk?.kartu.at(-1) : t.jenis === 'terima' ? t.kartu : v.aksi?.kartu;
   if (kartuAksi && t.jenis !== 'bayar' && t.jenis !== 'bagi') isi += `<div class="besar">${htmlKartu(kartuAksi)}</div>`;
   return isi;

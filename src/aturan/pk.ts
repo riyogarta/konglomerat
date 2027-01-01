@@ -137,9 +137,11 @@ function mundur(k: Keadaan, nomor: number, kartuPK: string[], pemakai: number): 
     lama.diletakkan++;
     lama.fase = 'main';
   }
-  // Kotak pemberitahuan dari keadaan yang dibatalkan ikut hilang. Pemain yang gilirannya
-  // terhapus (sesudah giliran yang dilanjutkan sampai giliran pemakai PK) diberi tahu.
-  lama.kotak = [];
+  // Kotak pemberitahuan dari kejadian yang dibatalkan ikut hilang; kotak dari kejadian sebelum
+  // kartu yang ditinjau tetap. Pemain yang gilirannya terhapus (sesudah giliran yang dilanjutkan
+  // sampai giliran pemakai PK) diberi tahu.
+  const batasKotak = lama.nomorKotak ?? 0;
+  lama.kotak = (k.kotak ?? []).filter((x) => x.nomor <= batasKotak);
   lama.nomorKotak = k.nomorKotak ?? 0;
   const n = k.pemain.length;
   if (lama.giliran !== k.giliran)

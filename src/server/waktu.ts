@@ -6,6 +6,9 @@
 //   pemain lain sedang menjawab, lalu berjalan lagi dengan sisa waktunya.
 // - Jam jawab: pemain lain yang sedang ditanya (Tidak!, bayar, bagi, beri, terima) mendapat
 //   Batas Waktu detik untuk tiap pertanyaan. Pembatalan PK selalu 15 detik, juga tanpa Batas Waktu.
+// - Kotak pemberitahuan (kotak.ts): selama pemain giliran masih punya kotak terbuka, langkahnya
+//   ditolak, jadi jam gilirannya juga berhenti (ditahanKotak) dan berjalan lagi setelah OK atau
+//   setelah kotaknya tertutup sendiri. Jam lain tidak terpengaruh.
 // - Kalau jam habis, server memilihkan (pilihanWaktuHabis): tidak memakai Tidak! atau PK,
 //   pembayaran dipilihkan seperti bagian 8, pilihan lain juga dipilihkan, dan giliran selesai otomatis.
 
@@ -25,6 +28,11 @@ export const WAKTU_PK = 15_000;
 export function ditanyaLain(k: Keadaan): number[] {
   if (k.tanya?.jenis === 'balasPK') return kursiDitanya(k);
   return kursiDitanya(k).filter((s) => s !== k.giliran);
+}
+
+/** Pemain giliran tertahan kotak pemberitahuannya sendiri yang belum di-OK. */
+export function ditahanKotak(k: Keadaan): boolean {
+  return (k.kotak ?? []).some((x) => x.kursi === k.giliran && !x.tanya);
 }
 
 /** Kunci satu pertanyaan. Berubah kalau pertanyaannya berganti, supaya jamnya mulai lagi. */
@@ -53,9 +61,10 @@ export function perbaruiWaktu(r: Ruang, jam: number): void {
     w.tenggatGiliran = null;
   }
   const lain = ditanyaLain(k);
+  const henti = lain.length > 0 || ditahanKotak(k);
   if (batas && !w.habis) {
-    if (!lain.length && w.tenggatGiliran === null) w.tenggatGiliran = jam + w.sisaGiliran;
-    if (lain.length && w.tenggatGiliran !== null) {
+    if (!henti && w.tenggatGiliran === null) w.tenggatGiliran = jam + w.sisaGiliran;
+    if (henti && w.tenggatGiliran !== null) {
       w.sisaGiliran = Math.max(0, w.tenggatGiliran - jam);
       w.tenggatGiliran = null;
     }
@@ -81,8 +90,6 @@ export function sisaWaktu(r: Ruang, s: number, jam: number): number | null {
   const k = r.keadaan;
   if (r.tahap !== 'main' || !k || k.fase === 'selesai') return null;
   const w = r.waktu;
-  // Selama menunggu kotak pemberitahuan di-OK, semua jam berhenti.
-  if ((w.tenggatKotak ?? null) !== null) return null;
   const lain = ditanyaLain(k);
   if (lain.includes(s)) return w.tenggatJawab === null ? null : Math.max(0, w.tenggatJawab - jam);
   if (s === k.giliran && !lain.length && w.tenggatGiliran !== null) return Math.max(0, w.tenggatGiliran - jam);
@@ -92,9 +99,8 @@ export function sisaWaktu(r: Ruang, s: number, jam: number): number | null {
 /** Saat terdekat jam akan habis, untuk penjadwal server. null kalau tidak ada. */
 export function tenggatBerikut(r: Ruang): number | null {
   const w = r.waktu;
-  // Selama menunggu kotak pemberitahuan, hanya tenggat kotak yang berjalan.
-  if ((w.tenggatKotak ?? null) !== null) return w.tenggatKotak!;
-  const a = [w.tenggatGiliran, w.tenggatJawab].filter((x): x is number => x !== null);
+  const kotak = Object.values(w.jamKotak ?? {}).map((t) => t.tenggat);
+  const a = [w.tenggatGiliran, w.tenggatJawab, ...kotak].filter((x): x is number => x !== null);
   return a.length ? Math.min(...a) : null;
 }
 

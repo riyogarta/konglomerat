@@ -14,7 +14,7 @@ import {
   type HasilRuang, type Kabar, type Ruang,
 } from './ruang.js';
 import { geserWaktu, perbaruiWaktu } from './waktu.js';
-import { adaKotak, aturKotak, teksMenunggu } from './kotak.js';
+import { aturKotak, kotakTerbuka, TEKS_TAHAN } from './kotak.js';
 
 /** Mulai permainan baru di ruang ini. Pemenang sebelumnya jalan pertama, kalau masih ada (7.2). */
 export function mulaiPermainan(r: Ruang, jam: number): void {
@@ -81,7 +81,8 @@ export function langkahPemain(r: Ruang, s: number, l: Langkah, jam: number): Has
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia') return gagal('Kursi tidak dikenal.');
   if (c.diganti) return gagal('Kursimu sedang dimainkan bot.');
-  if (adaKotak(r)) return gagal(teksMenunggu(r));
+  // Pemain yang kotak pemberitahuannya masih terbuka harus menekan OK dulu. Pemain lain tidak ikut tertahan.
+  if (kotakTerbuka(r, s)) return gagal(TEKS_TAHAN);
   if (!l || typeof l !== 'object') return gagal('Langkah tidak dikenal.');
   let h;
   try {
@@ -97,8 +98,6 @@ export function langkahPemain(r: Ruang, s: number, l: Langkah, jam: number): Has
 export function botDitunggu(r: Ruang): number | null {
   const k = r.keadaan;
   if (r.tahap !== 'main' || !k || k.fase === 'selesai') return null;
-  // Bot ikut menunggu sampai kotak pemberitahuan pemain manusia di-OK.
-  if (adaKotak(r)) return null;
   if (k.tanya) return kursiDitanya(k).find((s) => dimainkanBot(r.kursi[s])) ?? null;
   const s = kursiAktif(k);
   return s !== null && dimainkanBot(r.kursi[s]) ? s : null;

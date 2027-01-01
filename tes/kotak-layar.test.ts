@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
-// Revisi 2 nomor 5: kotak pemberitahuan di layar korban (tombol OK dan hitung mundur),
-// dan "Menunggu <nama>..." di layar pemain lain.
+// Revisi 2 nomor 5: kotak pemberitahuan di layar korban (tombol OK dan hitung mundur).
+// Keputusan pemilik pengganti: tidak ada lagi "Menunggu <nama>..." di layar pemain lain, beberapa
+// kejadian digabung dalam satu kotak, dan saat korban ditanya teksnya tampil di jendela pertanyaan.
 
 import { describe, expect, it, vi } from 'vitest';
 import { bank, jalan, siapkan, tangan } from './bantu.js';
@@ -58,7 +59,7 @@ describe('kotak pemberitahuan di layar', () => {
   it('korban melihat kotak dengan teks, tombol OK, dan hitung mundur', async () => {
     const s = await pasang(keadaanTukar(), 1, Date.now() + 20_000);
     expect(kotak().hidden).toBe(false);
-    expect(kotak().textContent).toMatch(/Jensen Uang menukar bankmu! \d+ Keping hilang, kamu mendapat 1 Keping\./);
+    expect(kotak().textContent).toMatch(/Jensen Uang menukar bankmu dengan Tukar Paksa: bankmu \(\d+ Keping\) pindah ke Jensen Uang, kamu mendapat bank Jensen Uang \(1 Keping\)\./);
     expect(kotak().querySelector('[role="alertdialog"]')).not.toBeNull();
     const hitung = document.getElementById('hitungKotak')!;
     expect(hitung.getAttribute('role')).toBe('timer');
@@ -87,22 +88,52 @@ describe('kotak pemberitahuan di layar', () => {
     }
   });
 
-  it('pemain lain tidak melihat kotak, hanya "Menunggu Rani..."', async () => {
+  it('pemain lain dan pelaku tidak melihat kotak dan tidak melihat tulisan menunggu', async () => {
     await pasang(keadaanTukar(), 2);
     expect(kotak().hidden).toBe(true);
     const st = document.getElementById('status')!;
-    expect(st.hidden).toBe(false);
-    expect(st.textContent).toBe('Menunggu Rani...');
-    // Pelaku juga hanya melihat tulisan menunggu.
+    expect(st.hidden).toBe(true);
+    expect(document.body.textContent).not.toContain('Menunggu');
     await pasang(keadaanTukar(), 0);
     expect(kotak().hidden).toBe(true);
-    expect(document.getElementById('status')!.textContent).toBe('Menunggu Rani...');
+    expect(document.body.textContent).not.toContain('Menunggu');
   });
 
-  it('beberapa korban: semua nama disebut', async () => {
+  it('dua kejadian untuk korban yang sama: satu kotak berurutan, satu OK', async () => {
     const k = keadaanTukar();
-    k.kotak!.push({ kursi: 2, teks: 'tes', nomor: 2 });
-    await pasang(k, 0);
-    expect(document.getElementById('status')!.textContent).toBe('Menunggu Rani dan Dimas...');
+    k.kotak!.push({ kursi: 1, teks: '@0 memasukkanmu ke penjara dengan Masuk Penjara: giliranmu berikutnya dilewati.', nomor: 2 });
+    const s = await pasang(k, 1, Date.now() + 20_000);
+    const p = [...kotak().querySelectorAll('p:not(.sub)')].map((x) => x.textContent);
+    expect(p).toHaveLength(2);
+    expect(p[0]).toMatch(/^Jensen Uang menukar bankmu/);
+    expect(p[1]).toBe('Jensen Uang memasukkanmu ke penjara dengan Masuk Penjara: giliranmu berikutnya dilewati.');
+    expect(kotak().querySelectorAll('#okKotak')).toHaveLength(1);
+    document.getElementById('okKotak')!.click();
+    expect(s.ok_).toEqual([2]);
+    expect(kotak().hidden).toBe(true);
+  });
+
+  it('korban ditanya: kotak tertutup dan teksnya tampil di atas jendela pertanyaan', async () => {
+    // Jensen Uang merampok Rani, lalu memalak Rani: Rani ditanya membayar.
+    let k = siapkan(2);
+    k.pemain[0].nama = 'Jensen Uang';
+    k.pemain[1].nama = 'Rani';
+    tangan(k, 0, ['a12', 'a19']);
+    bank(k, 1, ['u05', 'u12']);
+    k = jalan(k, 0, { jenis: 'main', kartu: 'a12' });
+    k = jalan(k, 0, { jenis: 'pilih', properti: null, bank: 'u05' });
+    k = jalan(k, 0, { jenis: 'main', kartu: 'a19', sasaran: 1 });
+    expect(k.tanya).toEqual(expect.objectContaining({ kursi: 1, jenis: 'bayar' }));
+    // Server menandai kotaknya sebagai sudah ditanya.
+    k.kotak = k.kotak!.map((x) => ({ ...x, tanya: true }));
+    await pasang(k, 1);
+    expect(kotak().hidden).toBe(true);
+    const lembar = document.getElementById('lembar')!;
+    const atas = document.getElementById('kotakTanya')!;
+    expect(lembar.contains(atas)).toBe(true);
+    expect(atas.textContent).toBe('Jensen Uang merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank Jensen Uang.');
+    // Teksnya di atas pertanyaan, dan tombol Bayar tetap bisa ditekan.
+    expect(lembar.innerHTML.indexOf('kotakTanya')).toBeLessThan(lembar.innerHTML.indexOf('<h2'));
+    expect((document.getElementById('bayar') as HTMLButtonElement).disabled).toBe(false);
   });
 });

@@ -56,11 +56,9 @@ export interface Waktu {
   habis: boolean;
   /** Sejak kapan permainan berhenti sementara (tidak ada manusia tersambung), null kalau berjalan. */
   berhentiSejak: number | null;
-  /** Saat gelombang kotak pemberitahuan di-OK otomatis (lihat kotak.ts), null kalau tidak ada.
-   *  Opsional supaya ruang tersimpan lama tetap termuat. */
-  tenggatKotak?: number | null;
-  /** Sejak kapan gelombang kotak ditunggu. Selama itu semua jam lain berhenti. */
-  kotakSejak?: number | null;
+  /** Hitung mundur kotak pemberitahuan per kursi (kunci = kursi, lihat kotak.ts): nomor kejadian
+   *  terakhir dan saat kotaknya tertutup sendiri. Opsional supaya ruang tersimpan lama tetap termuat. */
+  jamKotak?: Record<string, { nomor: number; tenggat: number }>;
 }
 
 export interface Ruang {
@@ -96,7 +94,7 @@ export const berhasil = (...kabar: Kabar[]): HasilRuang => ({ ok: true, kabar })
 export const gagal = (alasan: string): HasilRuang => ({ ok: false, alasan });
 
 export function waktuAwal(): Waktu {
-  return { giliranKe: -1, tenggatGiliran: null, sisaGiliran: 0, kunciJawab: '', tenggatJawab: null, habis: false, berhentiSejak: null, tenggatKotak: null, kotakSejak: null };
+  return { giliranKe: -1, tenggatGiliran: null, sisaGiliran: 0, kunciJawab: '', tenggatJawab: null, habis: false, berhentiSejak: null, jamKotak: {} };
 }
 
 export function kursiKosong(urutan = -1): KursiRuang {

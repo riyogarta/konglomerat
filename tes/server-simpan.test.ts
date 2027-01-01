@@ -47,7 +47,8 @@ describe('simpan dan muat', () => {
     // Server baru dari folder yang sama.
     const l2 = lobi(data, { t: 5000 });
     const r = l2.ruang.get(kode)!;
-    expect(r.keadaan).toEqual(sebelum.keadaan);
+    // Kotak pemberitahuan sengaja dibuang saat dimuat (semua kursi manusia dimainkan bot dulu).
+    expect(r.keadaan).toEqual({ ...sebelum.keadaan, kotak: [] });
     expect(r.kursi.every((k) => k.jenis !== 'manusia' || (!k.terhubung && k.diganti))).toBe(true);
     expect(r.waktu.berhentiSejak).not.toBeNull();
     // Pemain semula kembali dengan tokennya.

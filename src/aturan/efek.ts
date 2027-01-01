@@ -5,7 +5,7 @@ import { kartu, idAksi, isProperti, nilaiKartu, type IdAksi } from './kartu.js';
 import { INFO_WARNA, type Warna } from './warna.js';
 import { kembalikanKeDek } from './dek.js';
 import { MAKS_LETAK, beriKotak, type AksiBerjalan, type JenisTangan, type Keadaan } from './keadaan.js';
-import { lengkap, lepasKelompok, lepasSatu, taruhKelompok } from './meja.js';
+import { cariKartu, lengkap, lepasKelompok, lepasSatu, taruhKelompok, type Lepas } from './meja.js';
 import { asetBayar, lakukanBayar } from './bayar.js';
 
 /** Jenis kartu di tangan untuk Razia: sewa, Tidak!, Renovasi, dan kartu tambahan dihitung aksi (7.11, 7.13). */
@@ -103,15 +103,21 @@ function pindahKelompok(k: Keadaan, dari: number, ke: number, idKelompok: number
   taruhKelompok(k, ke, g.warna, g.kartu, g.renovasi);
 }
 
-function pindahSatu(k: Keadaan, dari: number, ke: number, id: string, warna?: Warna): void {
+function pindahSatu(k: Keadaan, dari: number, ke: number, id: string, warna?: Warna): Lepas {
   const r = lepasSatu(k, dari, id);
   taruhKelompok(k, ke, warna ?? r.warna, [id], r.renovasi);
+  return r;
 }
 
 export type HasilEfek = 'selesai' | 'tunggu';
 
 const nw = (w: Warna) => INFO_WARNA[w].nama;
 const keping = (ids: string[]) => ids.reduce((a, id) => a + nilaiKartu(id), 0);
+/** "A", "A dan B", "A, B, dan C" untuk teks kotak pemberitahuan. */
+const daftar = (a: string[]) => (a.length > 2 ? `${a.slice(0, -1).join(', ')}, dan ${a.at(-1)}` : a.join(' dan '));
+const namaKartu = (ids: string[]) => daftar(ids.map((id) => kartu(id).nama));
+/** Nama properti dengan warnanya, misalnya "Jalan Braga (Cokelat)". */
+const namaProp = (id: string, w: Warna) => `${kartu(id).nama} (${nw(w)})`;
 
 /** Tambah satu hasil untuk catatan langkah. */
 export function catat(x: AksiBerjalan, t: string): void {
@@ -139,7 +145,10 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       const tagihan = x.tagihan[String(s)] ?? 0;
       // Tanpa harta dan tanpa Tidak!: langsung Surat Utang. Yang punya Tidak! tetap melihat layar bayar.
       if (asetBayar(k, s).length === 0 && !bisaTangkis(k, s)) {
-        catatBayar(x, s, 0, lakukanBayar(k, s, a, tagihan, []));
+        const surat = lakukanBayar(k, s, a, tagihan, []);
+        catatBayar(x, s, 0, surat);
+        // Korban tidak ditanya, jadi ia diberi tahu lewat kotak.
+        if (surat) beriKotak(k, s, `@${a} menagihmu ${tagihan} Keping dengan ${kartu(x.kartu).nama}. Kamu tidak punya harta untuk membayar, jadi satu Surat Utangmu sekarang dipegang @${a}.`);
         return x.jenis === 'birthday' ? beriUlangTahun(k, x, s) : 'selesai';
       }
       x.tahap = 'jawab';
@@ -149,7 +158,7 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
     case 'steal_set': {
       const g = P[s].meja.find((m) => m.id === x.kelompok)!;
       catat(x, `set ${nw(g.warna)} dari @${s}`);
-      beriKotak(k, s, `@${a} mengakuisisi set ${nw(g.warna)} milikmu! ${g.kartu.length} properti${g.renovasi ? ' beserta Renovasinya' : ''} pindah ke @${a}.`);
+      beriKotak(k, s, `@${a} mengakuisisi set lengkap ${nw(g.warna)} milikmu dengan Akuisisi Paksa: ${namaKartu(g.kartu)}${g.renovasi ? ', beserta Renovasinya,' : ''} pindah ke @${a}.`);
       pindahKelompok(k, s, a, x.kelompok!);
       return 'selesai';
     }
@@ -157,11 +166,13 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       const w = x.warna!;
       const serbaguna = lepasGantiWarna(k, s, w);
       for (const id of serbaguna) pindahSatu(k, s, a, id, w);
-      const jumlah = serbaguna.length + P[s].meja.filter((g) => g.warna === w).reduce((n, g) => n + g.kartu.length, 0);
-      catat(x, `${jumlah} kartu ${nw(w)} dari @${s}`);
-      if (jumlah > 0) beriKotak(k, s, `@${a} mengakuisisi warna ${nw(w)}! ${jumlah} properti ${nw(w)} milikmu pindah ke @${a}.`);
       // Semua kelompok warna itu pindah utuh, beserta Renovasinya (7.9).
       const grup = P[s].meja.filter((g) => g.warna === w);
+      const diambil = [...grup.flatMap((g) => g.kartu), ...serbaguna];
+      const jumlah = diambil.length;
+      catat(x, `${jumlah} kartu ${nw(w)} dari @${s}`);
+      if (jumlah > 0)
+        beriKotak(k, s, `@${a} mengakuisisi semua properti ${nw(w)} milikmu dengan Akuisisi Warna: ${namaKartu(diambil)}${grup.some((g) => g.renovasi) ? ', beserta Renovasinya,' : ''} pindah ke @${a}.`);
       if (grup.length) {
         const isi = grup.flatMap((g) => g.kartu);
         const reno = grup.find((g) => g.renovasi)?.renovasi ?? null;
@@ -170,15 +181,17 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       }
       return 'selesai';
     }
-    case 'steal_one_each':
-      catat(x, `${kartu(x.pilihProperti!).nama} dari @${s}`);
-      beriKotak(k, s, `@${a} mengakuisisi ${kartu(x.pilihProperti!).nama} milikmu!`);
-      pindahSatu(k, s, a, x.pilihProperti!);
+    case 'steal_one_each': {
+      const id = x.pilihProperti!;
+      catat(x, `${kartu(id).nama} dari @${s}`);
+      const r = pindahSatu(k, s, a, id);
+      beriKotak(k, s, `@${a} mengakuisisi ${namaProp(id, r.warna)} milikmu dengan Akuisisi Properti${r.renovasi ? ', beserta Renovasinya' : ''}.`);
       return 'selesai';
+    }
     case 'steal_bank_each': {
       const id = x.pilihBank!;
       catat(x, `${nilaiKartu(id)} Keping dari @${s}`);
-      beriKotak(k, s, `@${a} merampok bankmu! ${nilaiKartu(id)} Keping hilang.`);
+      beriKotak(k, s, `@${a} merampok bankmu dengan Rampok: kartu ${nilaiKartu(id)} Keping pindah ke bank @${a}.`);
       P[s].bank = P[s].bank.filter((b) => b !== id);
       P[a].bank.push(id);
       return 'selesai';
@@ -196,7 +209,7 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
     }
     case 'swap_bank': {
       catat(x, `${keping(P[a].bank)} Keping ditukar dengan ${keping(P[s].bank)} Keping milik @${s}`);
-      if (P[s].bank.length) beriKotak(k, s, `@${a} menukar bankmu! ${keping(P[s].bank)} Keping hilang, kamu mendapat ${keping(P[a].bank)} Keping.`);
+      if (P[s].bank.length) beriKotak(k, s, `@${a} menukar bankmu dengan Tukar Paksa: bankmu (${keping(P[s].bank)} Keping) pindah ke @${a}, kamu mendapat bank @${a} (${keping(P[a].bank)} Keping).`);
       const b = P[a].bank;
       P[a].bank = P[s].bank;
       P[s].bank = b;
@@ -207,6 +220,7 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       if (u) {
         u.pemegang = a;
         catat(x, `satu Surat Utang milik @${s}`);
+        beriKotak(k, s, `@${a} mengambil satu Surat Utangmu dengan Utang Paksa: Surat Utang itu sekarang dipegang @${a}.`);
       }
       return 'selesai';
     }
@@ -217,16 +231,21 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       // Hanya jumlahnya yang dicatat; isi tangan tidak pernah ditulis.
       catat(x, ambil.length ? `${ambil.length} kartu ${x.jenisTangan} dari tangan @${s}` : `tidak ada kartu ${x.jenisTangan} di tangan @${s}`);
       // Ke korban juga hanya jumlah dan jenisnya.
-      if (ambil.length) beriKotak(k, s, `@${a} merazia tanganmu! ${ambil.length} kartu ${x.jenisTangan} diambil.`);
+      if (ambil.length) beriKotak(k, s, `@${a} merazia tanganmu dengan Razia: ${ambil.length} kartu ${x.jenisTangan} di tanganmu pindah ke tangan @${a}.`);
       return 'selesai';
     }
     case 'jail':
       P[s].penjara++;
       catat(x, `@${s} masuk penjara`);
-      beriKotak(k, s, `@${a} memasukkanmu ke penjara! Giliranmu berikutnya dilewati.`);
+      beriKotak(k, s, `@${a} memasukkanmu ke penjara dengan Masuk Penjara: giliranmu berikutnya dilewati.`);
       return 'selesai';
     case 'sting': {
       const p = P[s];
+      const rinci = daftar([
+        `${propertiMeja(k, s).length} properti di meja`,
+        `${keping(p.bank)} Keping di bank`,
+        `${p.tangan.length} kartu di tangan`,
+      ]);
       for (const g of p.meja) {
         k.buangan.push(...g.kartu);
         if (g.renovasi) k.buangan.push(g.renovasi);
@@ -238,16 +257,18 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       p.bank = [];
       p.tangan = [];
       catat(x, `semua kartu @${s} dibuang dan @${s} masuk penjara`);
-      beriKotak(k, s, `Operasi Tangkap Tangan dari @${a}! Semua kartumu dibuang dan kamu masuk penjara.`);
+      beriKotak(k, s, `@${a} memainkan Operasi Tangkap Tangan kepadamu: semua kartumu dibuang (${rinci}) dan kamu masuk penjara.`);
       for (const id of inflasi) inflasiTerbuang(k, id);
       p.penjara++;
       return 'selesai';
     }
     case 'inflation': {
       const kena = [x.pilihProperti ? kartu(x.pilihProperti).nama : '', x.pilihBank ? `${nilaiKartu(x.pilihBank)} Keping` : ''].filter(Boolean);
+      const w = x.pilihProperti ? cariKartu(P[s], x.pilihProperti)?.warna : undefined;
+      const kenaKotak = [x.pilihProperti && w ? `${namaProp(x.pilihProperti, w)} milikmu` : '', x.pilihBank ? `kartu ${nilaiKartu(x.pilihBank)} Keping dari bankmu` : ''].filter(Boolean);
       if (kena.length) {
         catat(x, `${kena.join(' dan ')} dari @${s} kembali ke dek`);
-        beriKotak(k, s, `Inflasi dari @${a}! ${kena.join(' dan ')} milikmu kembali ke dek.`);
+        beriKotak(k, s, `@${a} memainkan Inflasi: ${kenaKotak.join(' dan ')} kembali ke dek.`);
       }
       if (x.pilihProperti) {
         const r = lepasSatu(k, s, x.pilihProperti);
