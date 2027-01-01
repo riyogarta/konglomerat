@@ -15,6 +15,8 @@ export interface Kiriman {
   tenggat?: number | null;
   /** Nomor baris pertama pandangan.log di catatan lengkap. */
   logAwal?: number;
+  /** Saat (jam peramban) kotak pemberitahuan di-OK otomatis. Tanpa ini layar menghitung 20 detik sendiri. */
+  tenggatKotak?: number | null;
 }
 
 /** Sumber data meja. */
@@ -32,4 +34,6 @@ export interface SumberMeja {
   ambilKembali?(): void;
   /** Minta catatan permainan lengkap. */
   mintaCatatan?(fn: (log: string[]) => void): void;
+  /** Tombol OK di kotak pemberitahuan. nomor = nomor kotak terakhir yang terlihat. */
+  ok?(nomor: number): void;
 }

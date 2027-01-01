@@ -256,6 +256,7 @@ export class Klien {
           ruang: this.ruang ?? undefined,
           tenggat: p.sisaWaktu === null ? null : this.o.jam() + p.sisaWaktu,
           logAwal: p.logAwal,
+          tenggatKotak: p.sisaKotak === undefined || p.sisaKotak === null ? null : this.o.jam() + p.sisaKotak,
         };
         this.saatMeja(this.meja);
         break;

@@ -24,6 +24,8 @@ export { pesan } from './meja-keadaan.js';
 
 S.bukaUlang = bukaUlangWajib;
 let jamSisa = 0;
+let jamKotak = 0;
+const WAKTU_KOTAK = 20_000;
 const terpasang = new WeakSet<Element>();
 
 /** Pasang meja dari sebuah sumber di dalam #app. */
@@ -32,10 +34,13 @@ export function pasangSumber(sumber: SumberMeja): void {
   app.innerHTML = '<div id="status" hidden></div><div id="lawan"></div><div id="atas"></div><div id="tengah"></div>' +
     '<button id="jalan" aria-label="Jalannya permainan. Ketuk untuk riwayat lengkap"></button>' +
     '<div id="tangan"><div id="kartu"></div></div>' +
-    '<div id="tirai"><div id="lembar" role="dialog" aria-modal="true"></div></div>';
+    '<div id="tirai"><div id="lembar" role="dialog" aria-modal="true"></div></div>' +
+    '<div id="kotak" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="kotakJudul"></div></div>';
   S.lembarWajib = false;
   S.kunciWajib = '';
   S.wajibTertimpa = false;
+  S.okKotak = 0;
+  S.kotakLokal = { nomor: -1, t: 0 };
   S.sumber = sumber;
   if (!terpasang.has(app)) {
     terpasang.add(app);
@@ -56,6 +61,8 @@ export function lepasMeja(): void {
   S.ruang = null;
   clearInterval(jamSisa);
   jamSisa = 0;
+  clearInterval(jamKotak);
+  jamKotak = 0;
 }
 
 /** Tampilkan penolakan dari server. Jendela keputusan dibuka lagi kalau masih perlu. */
@@ -72,7 +79,14 @@ function terima(k: Kiriman): void {
   S.sah = k.sah;
   S.ruang = k.ruang ?? null;
   S.tenggat = k.tenggat ?? null;
+  S.tenggatKotak = k.tenggatKotak ?? null;
+  const ronde = S.ruang?.ronde ?? -1;
+  if (ronde !== S.rondeKotak) {
+    S.rondeKotak = ronde;
+    S.okKotak = 0;
+  }
   gambar();
+  gambarKotak();
   aturLembarWajib();
   clearInterval(jamSisa);
   jamSisa = S.tenggat === null ? 0 : window.setInterval(gambarSisa, 500);
@@ -100,16 +114,77 @@ function gambarSisa(): void {
   el.classList.toggle('mepet', ms < 30_000);
 }
 
-/** Baris keadaan kursi: berhenti sementara, atau kursi sendiri sedang dimainkan bot. */
+// ---------- Kotak pemberitahuan (harta diambil) ----------
+
+/** Kotak untuk kursi ini yang belum di-OK. */
+function kotakSaya() {
+  return (S.v.kotak ?? []).filter((x) => x.kursi === S.v.kursi && x.nomor > S.okKotak);
+}
+
+/** Saat kotak di-OK otomatis: dari server, atau 20 detik sejak kotak terakhir pertama terlihat. */
+function tenggatKotak(nomor: number): number {
+  if (S.tenggatKotak !== null) return S.tenggatKotak;
+  if (S.kotakLokal.nomor !== nomor) S.kotakLokal = { nomor, t: Date.now() + WAKTU_KOTAK };
+  return S.kotakLokal.t;
+}
+
+const detikKotak = (t: number) => Math.max(0, Math.ceil((t - Date.now()) / 1000));
+
+function gambarKotak(): void {
+  const el = $('kotak');
+  const daftar = kotakSaya();
+  clearInterval(jamKotak);
+  jamKotak = 0;
+  if (!daftar.length) {
+    el.hidden = true;
+    return;
+  }
+  const akhir = daftar[daftar.length - 1].nomor;
+  const t = tenggatKotak(akhir);
+  const baru = el.hidden || el.dataset.nomor !== String(akhir);
+  el.dataset.nomor = String(akhir);
+  el.firstElementChild!.innerHTML = `<h2 id="kotakJudul">${daftar.length > 1 ? 'Hartamu diambil' : 'Perhatian'}</h2>` +
+    daftar.map((x) => `<p>${teksCatat(S.v, x.teks)}</p>`).join('') +
+    `<p class="sub">Tertutup otomatis dalam <b id="hitungKotak" role="timer">${detikKotak(t)}</b> detik.</p>` +
+    '<button class="t p" id="okKotak">OK</button>';
+  el.hidden = false;
+  if (baru) (document.getElementById('okKotak') as HTMLElement | null)?.focus?.();
+  jamKotak = window.setInterval(() => {
+    const h = document.getElementById('hitungKotak');
+    const d = detikKotak(t);
+    if (h) h.textContent = String(d);
+    // Waktu habis: server menekan OK untuk pemain. Tanpa server, layar menutupnya sendiri.
+    if (d <= 0) tutupKotak(false);
+  }, 250);
+}
+
+/** Tutup kotak di layar. kirim = pemain menekan OK. */
+function tutupKotak(kirim: boolean): void {
+  const daftar = kotakSaya();
+  if (!daftar.length) return;
+  const akhir = daftar[daftar.length - 1].nomor;
+  S.okKotak = akhir;
+  if (kirim) S.sumber?.ok?.(akhir);
+  gambarKotak();
+  gambarStatus();
+}
+
+/** Baris keadaan kursi: berhenti sementara, kursi sendiri sedang dimainkan bot, atau menunggu pemain menekan OK. */
 function gambarStatus(): void {
   const r = S.ruang;
   const el = $('status');
   let isi = '';
+  const v = S.v;
+  const tunggu = (v.ditungguKotak ?? []).filter((i) => i !== v.kursi);
   if (r?.berhenti) isi = '<span>Permainan berhenti sementara sampai ada pemain yang kembali.</span>';
   else if (r?.kursi[r.kursiSaya]?.diganti)
     isi = r.mintaKembali
       ? '<span>Kursimu diambil lagi setelah giliran bot selesai.</span>'
       : '<span>Kursimu sekarang dimainkan bot.</span><button class="t p" id="ambilKembali">Ambil kembali</button>';
+  else if (tunggu.length) {
+    const nama = tunggu.map((i) => esc(v.pemain[i]?.nama ?? '?'));
+    isi = `<span role="status">Menunggu ${nama.length > 1 ? `${nama.slice(0, -1).join(', ')} dan ${nama.at(-1)}` : nama[0]}...</span>`;
+  }
   el.innerHTML = isi;
   el.hidden = !isi;
 }
@@ -305,6 +380,7 @@ function ketuk(e: Event): void {
   if (b.id === 'jalan') return lihatRiwayat();
   if (b.id === 'buangan') return lihatBuangan();
   if (b.id === 'ambilKembali') return S.sumber.ambilKembali?.();
+  if (b.id === 'okKotak') return tutupKotak(true);
   if (d.gantibot !== undefined) {
     tutup(true);
     return S.sumber.gantiBot?.(+d.gantibot);

@@ -28,6 +28,8 @@ export class KlienTiruan {
   private acak: number;
   private ingat: IngatanBot = {};
   private versiDijawab = -1;
+  /** Nomor kotak pemberitahuan terakhir yang sudah di-OK. */
+  private okKotak = 0;
   private sudahPutus = false;
   private tunggu: { cek: () => boolean; jadi: () => void }[] = [];
 
@@ -76,6 +78,12 @@ export class KlienTiruan {
   }
 
   private main(m: Extract<PesanServer, { t: 'meja' }>): void {
+    // Kotak pemberitahuan (harta diambil): langsung tekan OK seperti manusia yang sigap.
+    const kotak = (m.pandangan.kotak ?? []).filter((x) => x.kursi === this.kursi && x.nomor > this.okKotak);
+    if (kotak.length) {
+      this.okKotak = kotak[kotak.length - 1].nomor;
+      this.kirim({ t: 'ok', nomor: this.okKotak });
+    }
     if (!m.sah.length || m.versi <= this.versiDijawab) return;
     this.versiDijawab = m.versi;
     if (this.o.putusSetelah !== undefined && !this.sudahPutus && this.langkah >= this.o.putusSetelah) {

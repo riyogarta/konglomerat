@@ -43,6 +43,10 @@ export class SumberServer implements SumberMeja {
     this.klien.kirim({ t: 'ambilKembali' });
   }
 
+  ok(nomor: number): void {
+    this.klien.kirim({ t: 'ok', nomor });
+  }
+
   mintaCatatan(fn: (log: string[]) => void): void {
     this.klien.mintaCatatan(fn);
   }

@@ -66,7 +66,14 @@ function pemain(acak: number): Pemain {
   let b = acak >>> 0;
   const ingat: IngatanBot = {};
   let dijawab = -1;
+  let okKotak = 0;
   k.saatMeja = (m) => {
+    // Kotak pemberitahuan (harta diambil): tekan OK.
+    const kotak = (m.pandangan.kotak ?? []).filter((x) => x.kursi === k.kursi && x.nomor > okKotak);
+    if (kotak.length) {
+      okKotak = kotak[kotak.length - 1].nomor;
+      s.ok(okKotak);
+    }
     if (!m.sah.length || k.versi <= dijawab) return;
     dijawab = k.versi;
     const [l, b2] = pilihLangkah(m.pandangan, m.sah, b, ingat);

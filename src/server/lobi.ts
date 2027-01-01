@@ -9,6 +9,7 @@ import { aturJumlahKursi, aturOpsi, aturSiap, aturWaktu, buatRuang, gabung, isiB
 import { ambilKembali, botDitunggu, gantiBot, langkahBot, langkahPemain, putus, rondeBaru, sambung } from './permainan.js';
 import { cekTenggat } from './tenggat.js';
 import { tenggatBerikut } from './waktu.js';
+import { adaKotak, akhiriKotak, cekKotak, okKotak } from './kotak.js';
 import { mejaTampil, ruangTampil } from './tampil.js';
 import { hapusRuang, muatSemua, simpanRuang } from './simpan.js';
 
@@ -59,6 +60,9 @@ export class Lobi {
         if (r.tahap !== 'tunggu') k.diganti = true;
       }
       // Belum ada yang tersambung: berhenti sementara sejak disimpan (8).
+      // Kotak pemberitahuan tidak ditunggu lagi: semua kursi manusia sekarang dimainkan bot.
+      if (adaKotak(r)) akhiriKotak(r, disimpan);
+      if (r.keadaan) r.keadaan.kotak = [];
       if (r.tahap === 'main' && r.waktu.berhentiSejak === null) r.waktu.berhentiSejak = disimpan;
       r.botBoleh = 0;
       this.ruang.set(r.kode, r);
@@ -182,7 +186,11 @@ export class Lobi {
       case 'waktu': h = aturWaktu(r, i, p.arah); break;
       case 'siap': h = aturSiap(r, i, p.siap); break;
       case 'mulai': h = mulai(r, i, jam); break;
-      case 'gantiBot': h = gantiBot(r, i, p.kursi); break;
+      case 'gantiBot': h = gantiBot(r, i, p.kursi, jam); break;
+      case 'ok':
+        h = okKotak(r, i, jam, p.nomor);
+        if (h.ok && !adaKotak(r)) r.botBoleh = Math.max(r.botBoleh, jam + this.o.jedaBot);
+        break;
       case 'ambilKembali': h = ambilKembali(r, i); break;
       case 'rondeBaru': h = rondeBaru(r, i, jam); break;
       case 'ruangTunggu': h = keRuangTunggu(r, i); break;
@@ -232,6 +240,12 @@ export class Lobi {
       let ada = false;
       for (let n = 0; n < MAKS_LANGKAH_DETAK; n++) {
         const jam = this.o.jam();
+        if (cekKotak(r, jam)) {
+          r.botBoleh = Math.max(r.botBoleh, jam + this.o.jedaBot);
+          ada = true;
+          if (this.o.jedaBot > 0) break;
+          continue;
+        }
         const t = cekTenggat(r, jam);
         if (t.jalan) {
           kabar.push(...t.kabar);

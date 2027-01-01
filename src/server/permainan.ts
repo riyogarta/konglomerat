@@ -14,6 +14,7 @@ import {
   type HasilRuang, type Kabar, type Ruang,
 } from './ruang.js';
 import { geserWaktu, perbaruiWaktu } from './waktu.js';
+import { adaKotak, aturKotak, teksMenunggu } from './kotak.js';
 
 /** Mulai permainan baru di ruang ini. Pemenang sebelumnya jalan pertama, kalau masih ada (7.2). */
 export function mulaiPermainan(r: Ruang, jam: number): void {
@@ -70,6 +71,7 @@ export function pasangKeadaan(r: Ruang, k: Keadaan, jam: number): Kabar[] {
   }
   perbaruiWaktu(r, jam);
   kabar.push(...cekKembali(r));
+  aturKotak(r, jam);
   return kabar;
 }
 
@@ -79,6 +81,7 @@ export function langkahPemain(r: Ruang, s: number, l: Langkah, jam: number): Has
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia') return gagal('Kursi tidak dikenal.');
   if (c.diganti) return gagal('Kursimu sedang dimainkan bot.');
+  if (adaKotak(r)) return gagal(teksMenunggu(r));
   if (!l || typeof l !== 'object') return gagal('Langkah tidak dikenal.');
   let h;
   try {
@@ -94,6 +97,8 @@ export function langkahPemain(r: Ruang, s: number, l: Langkah, jam: number): Has
 export function botDitunggu(r: Ruang): number | null {
   const k = r.keadaan;
   if (r.tahap !== 'main' || !k || k.fase === 'selesai') return null;
+  // Bot ikut menunggu sampai kotak pemberitahuan pemain manusia di-OK.
+  if (adaKotak(r)) return null;
   if (k.tanya) return kursiDitanya(k).find((s) => dimainkanBot(r.kursi[s])) ?? null;
   const s = kursiAktif(k);
   return s !== null && dimainkanBot(r.kursi[s]) ? s : null;
@@ -149,6 +154,8 @@ export function putus(r: Ruang, s: number, jam: number): Kabar[] {
     kabar.push({ untuk: null, teks: `${c.nama} terputus, sekarang dimainkan bot.` });
   }
   aturPembuat(r);
+  // Kursi yang dimainkan bot tidak ditunggu menekan OK.
+  aturKotak(r, jam);
   kabar.push(...aturBerhenti(r, jam));
   return kabar;
 }
@@ -184,7 +191,7 @@ export function ambilKembali(r: Ruang, s: number): HasilRuang {
 }
 
 /** Pembuat ruang mengganti pemain yang diam dengan bot sementara (8). */
-export function gantiBot(r: Ruang, s: number, target: number): HasilRuang {
+export function gantiBot(r: Ruang, s: number, target: number, jam = 0): HasilRuang {
   if (r.pembuat !== s) return gagal('Hanya pembuat ruang yang bisa mengganti pemain.');
   if (r.tahap === 'tunggu') return gagal('Permainan belum berjalan.');
   const c = r.kursi[target];
@@ -193,6 +200,7 @@ export function gantiBot(r: Ruang, s: number, target: number): HasilRuang {
   c.diganti = true;
   c.mintaKembali = false;
   c.botGiliran = -1;
+  aturKotak(r, jam);
   return berhasil({ untuk: null, teks: `${c.nama} sekarang dimainkan bot.` });
 }
 

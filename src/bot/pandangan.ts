@@ -9,7 +9,7 @@
 //
 // Isi tumpukan buangan terbuka untuk semua pemain (keputusan pemilik gim 1 Januari 2027).
 
-import type { AksiBerjalan, Fase, Kelompok, Keadaan, Opsi, SuratUtang, Tanya } from '../aturan/keadaan.js';
+import type { AksiBerjalan, Fase, Kelompok, Keadaan, Kotak, Opsi, SuratUtang, Tanya } from '../aturan/keadaan.js';
 import { kursiDitanya } from '../aturan/keadaan.js';
 
 export interface PandanganPemain {
@@ -22,7 +22,7 @@ export interface PandanganPemain {
   penjara: number;
 }
 
-export type PandanganAksi = Omit<AksiBerjalan, 'tahap'>;
+export type PandanganAksi = Omit<AksiBerjalan, 'tahap' | 'kotak'>;
 
 export interface PandanganRiwayat {
   nomor: number;
@@ -56,13 +56,17 @@ export interface Pandangan {
   /** Kartu aksi dan sewa yang sudah dimainkan (tanpa simpanan keadaannya). */
   riwayat: PandanganRiwayat[];
   log: string[];
+  /** Kotak pemberitahuan untuk kursi ini saja (hartanya diambil), yang belum di-OK. */
+  kotak?: Kotak[];
+  /** Kursi yang sedang ditunggu menekan OK di kotak pemberitahuannya. Isi kotak orang lain tidak dikirim. */
+  ditungguKotak?: number[];
 }
 
 export function pandangan(k: Keadaan, kursi: number): Pandangan {
   const salinKelompok = (g: Kelompok): Kelompok => ({ ...g, kartu: [...g.kartu] });
   let aksi: PandanganAksi | null = null;
   if (k.aksi) {
-    const { tahap: _t, ...sisa } = k.aksi;
+    const { tahap: _t, kotak: _k, ...sisa } = k.aksi;
     aksi = structuredClone(sisa);
   }
   return {
@@ -93,5 +97,7 @@ export function pandangan(k: Keadaan, kursi: number): Pandangan {
     tanya: k.tanya && kursiDitanya(k).includes(kursi) ? { ...k.tanya } : null,
     riwayat: k.riwayat.map((r) => ({ nomor: r.nomor, pelaku: r.pelaku, kartu: r.kartu, lunasan: r.lunasan })),
     log: [...k.log],
+    kotak: (k.kotak ?? []).filter((x) => x.kursi === kursi).map((x) => ({ ...x })),
+    ditungguKotak: [...new Set((k.kotak ?? []).map((x) => x.kursi))],
   };
 }

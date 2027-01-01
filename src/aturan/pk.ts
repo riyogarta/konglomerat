@@ -1,7 +1,7 @@
 // Peninjauan Kembali (kartu-dan-aturan.md 7.13).
 
 import { idAksi } from './kartu.js';
-import { urutanLawan, type Keadaan, type Simpanan } from './keadaan.js';
+import { beriKotak, urutanLawan, type Keadaan, type Simpanan } from './keadaan.js';
 import { bolehRespons, punya } from './aksi.js';
 import { wajibLunasi } from './giliran.js';
 import { tolak } from './langkah.js';
@@ -98,7 +98,7 @@ function selesaiPK(k: Keadaan): void {
     k.buangan.push(...pk.kartu);
     return;
   }
-  mundur(k, pk.nomor, pk.kartu);
+  mundur(k, pk.nomor, pk.kartu, pk.pemakai);
 }
 
 /**
@@ -112,7 +112,7 @@ function selesaiPK(k: Keadaan): void {
  * melunasi, dengan Surat Utang sudah lunas dan pelunasannya sudah dihitung meletakkan kartu.
  * Giliran itu dilanjutkan; tidak ada peletakan tambahan bagi siapa pun.
  */
-function mundur(k: Keadaan, nomor: number, kartuPK: string[]): void {
+function mundur(k: Keadaan, nomor: number, kartuPK: string[], pemakai: number): void {
   const r = k.riwayat.find((x) => x.nomor === nomor)!;
   const lama = JSON.parse(r.keadaan) as Keadaan;
   const buang = new Set([...kartuPK, r.kartu]);
@@ -137,5 +137,17 @@ function mundur(k: Keadaan, nomor: number, kartuPK: string[]): void {
     lama.diletakkan++;
     lama.fase = 'main';
   }
+  // Kotak pemberitahuan dari keadaan yang dibatalkan ikut hilang. Pemain yang gilirannya
+  // terhapus (sesudah giliran yang dilanjutkan sampai giliran pemakai PK) diberi tahu.
+  lama.kotak = [];
+  lama.nomorKotak = k.nomorKotak ?? 0;
+  const n = k.pemain.length;
+  if (lama.giliran !== k.giliran)
+    for (let i = (lama.giliran + 1) % n, j = 0; j < n; i = (i + 1) % n, j++) {
+      // Pemain yang gilirannya hanya dilewati karena penjara tetap dilewati lagi, jadi tidak diberi tahu.
+      if (i !== pemakai && i !== lama.giliran && lama.pemain[i].penjara === 0)
+        beriKotak(lama, i, `@${pemakai} memainkan Peninjauan Kembali! Permainan mundur ke sebelum @${r.pelaku} memainkan kartunya, dan giliranmu terhapus.`);
+      if (i === k.giliran) break;
+    }
   Object.assign(k, lama);
 }

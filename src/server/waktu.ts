@@ -81,6 +81,8 @@ export function sisaWaktu(r: Ruang, s: number, jam: number): number | null {
   const k = r.keadaan;
   if (r.tahap !== 'main' || !k || k.fase === 'selesai') return null;
   const w = r.waktu;
+  // Selama menunggu kotak pemberitahuan di-OK, semua jam berhenti.
+  if ((w.tenggatKotak ?? null) !== null) return null;
   const lain = ditanyaLain(k);
   if (lain.includes(s)) return w.tenggatJawab === null ? null : Math.max(0, w.tenggatJawab - jam);
   if (s === k.giliran && !lain.length && w.tenggatGiliran !== null) return Math.max(0, w.tenggatGiliran - jam);
@@ -89,7 +91,10 @@ export function sisaWaktu(r: Ruang, s: number, jam: number): number | null {
 
 /** Saat terdekat jam akan habis, untuk penjadwal server. null kalau tidak ada. */
 export function tenggatBerikut(r: Ruang): number | null {
-  const a = [r.waktu.tenggatGiliran, r.waktu.tenggatJawab].filter((x): x is number => x !== null);
+  const w = r.waktu;
+  // Selama menunggu kotak pemberitahuan, hanya tenggat kotak yang berjalan.
+  if ((w.tenggatKotak ?? null) !== null) return w.tenggatKotak!;
+  const a = [w.tenggatGiliran, w.tenggatJawab].filter((x): x is number => x !== null);
   return a.length ? Math.min(...a) : null;
 }
 

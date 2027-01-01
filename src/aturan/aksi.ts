@@ -3,7 +3,7 @@
 
 import { kartu, idAksi } from './kartu.js';
 import { INFO_WARNA } from './warna.js';
-import { MAKS_LETAK, urutanLawan, type AksiBerjalan, type Keadaan } from './keadaan.js';
+import { MAKS_LETAK, keluarkanKotak, urutanLawan, type AksiBerjalan, type Keadaan } from './keadaan.js';
 import {
   adaSasaran,
   beriUlangTahun,
@@ -32,7 +32,8 @@ export function bolehRespons(k: Keadaan, s: number): boolean {
 
 /** Simpan keadaan sebelum kartu aksi dimainkan, untuk Peninjauan Kembali (7.13). */
 export function simpanRiwayat(k: Keadaan, s: number, id: string, lunasan: boolean): void {
-  const keadaan = JSON.stringify({ ...k, riwayat: [], log: [] });
+  // Kotak pemberitahuan tidak ikut disimpan, supaya PK tidak memunculkan kotak lama lagi.
+  const keadaan = JSON.stringify({ ...k, riwayat: [], log: [], kotak: [] });
   k.riwayat.push({ nomor: k.nomorAksi + 1, pelaku: s, kartu: id, lunasan, keadaan });
 }
 
@@ -251,6 +252,7 @@ function selesaiAksi(k: Keadaan): void {
   const x = k.aksi!;
   k.aksi = null;
   k.tanya = null;
+  keluarkanKotak(k, x.kotak);
   k.transit = k.transit.filter((i) => i !== x.kartu);
   if (x.jenis === 'inflation') inflasiTerjadi(k, x.kartu, x.kumpul);
   else k.buangan.push(x.kartu);

@@ -7,6 +7,7 @@ import { BATAS_LOG, type PesanServer, type RuangTampil } from './pesan.js';
 import type { Ruang } from './ruang.js';
 import { siapRonde } from './permainan.js';
 import { sisaWaktu } from './waktu.js';
+import { adaKotak } from './kotak.js';
 
 export function ruangTampil(r: Ruang, s: number): RuangTampil {
   const lalu = r.pemenangLalu === null ? -1 : r.kursi.findIndex((k) => k.urutan === r.pemenangLalu);
@@ -39,14 +40,16 @@ export function mejaTampil(r: Ruang, s: number, jam: number): Extract<PesanServe
   const c = r.kursi[s];
   const boleh = r.tahap === 'main' && c?.jenis === 'manusia' && !c.diganti;
   const v = pandangan(k, s);
+  const tunggu = adaKotak(r);
   const logAwal = Math.max(0, v.log.length - BATAS_LOG);
   v.log = v.log.slice(logAwal);
   return {
     t: 'meja',
     versi: r.versi,
     pandangan: v,
-    sah: boleh ? langkahSah(k, s) : [],
+    sah: boleh && !tunggu ? langkahSah(k, s) : [],
     sisaWaktu: boleh ? sisaWaktu(r, s, jam) : null,
     logAwal,
+    sisaKotak: tunggu ? Math.max(0, r.waktu.tenggatKotak! - jam) : null,
   };
 }

@@ -34,6 +34,13 @@ export const S = {
   simpan: null as string | null,
   /** Sorotan sebentar untuk kelompok dasar tagihan sewa. */
   sorotMulai: { nomor: -1, t: 0 },
+  /** Kotak pemberitahuan (harta diambil): saat di-OK otomatis, nomor kotak terakhir yang sudah di-OK,
+   *  dan tenggat buatan layar untuk sumber tanpa server (nomor kotak terakhir dan saat habisnya). */
+  tenggatKotak: null as number | null,
+  okKotak: 0,
+  /** Ronde tempat okKotak berlaku; nomor kotak mulai dari 1 lagi di ronde baru. */
+  rondeKotak: -1,
+  kotakLokal: { nomor: -1, t: 0 },
   /** Dipanggil saat lembar keterangan ditutup dan jendela keputusan perlu dibuka lagi. */
   bukaUlang: () => {},
 };

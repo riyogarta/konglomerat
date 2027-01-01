@@ -98,6 +98,8 @@ export type PesanKlien =
   | { t: 'gantiBot'; kursi: number }
   /** Pemain yang kursinya dimainkan bot sementara minta kendali kembali. */
   | { t: 'ambilKembali' }
+  /** Tombol OK di kotak pemberitahuan (harta diambil). nomor: nomor kotak terakhir yang dilihat. */
+  | { t: 'ok'; nomor?: number }
   // Layar pemenang
   /** Tanda siap main ronde lagi. */
   | { t: 'rondeBaru' }
@@ -125,7 +127,11 @@ export type PesanServer =
    * pandangan.log hanya berisi BATAS_LOG baris terakhir; logAwal = nomor baris pertamanya
    * di catatan lengkap (minta dengan 'catatan').
    */
-  | { t: 'meja'; versi: number; pandangan: Pandangan; sah: Langkah[]; sisaWaktu: number | null; logAwal: number }
+  | {
+      t: 'meja'; versi: number; pandangan: Pandangan; sah: Langkah[]; sisaWaktu: number | null; logAwal: number;
+      /** Milidetik sampai kotak pemberitahuan di-OK otomatis, null kalau tidak sedang menunggu. */
+      sisaKotak?: number | null;
+    }
   /** Catatan permainan lengkap (jawaban untuk 'catatan'). */
   | { t: 'catatan'; log: string[] }
   /** Pemberitahuan singkat untuk ditampilkan, misalnya "Dimas siap main ronde lagi." */
