@@ -7,7 +7,7 @@
 import { kartu } from '../../aturan/kartu.js';
 import type { Langkah } from '../../aturan/langkah.js';
 import { sewaKelompok } from '../../aturan/meja.js';
-import { esc, gambarKartu, htmlKartu, namaDiKartu, teksKartu } from '../kartu.js';
+import { esc, gambarKartu, htmlKartu, namaDiKartu } from '../kartu.js';
 import { suratSvg } from '../ttd.js';
 import { alasanKartu, pilihanKartu } from '../pilihan.js';
 import { KABAR_EKONOMI } from '../teks-aturan.js';
@@ -311,10 +311,6 @@ function lihatKartu(id: string): void {
   let isi = `<div class="besar">${htmlKartu(id)}</div>`;
   if (namaDiKartu(c) !== c.nama) isi += `<p style="text-align:center"><b>${esc(c.nama)}</b></p>`;
   if (c.jenis === 'properti') isi += `<p class="sub">${esc(c.kota)}. Sewa kelompok ${namaWarna(c.warna)}, dalam Keping:</p>${tangga(c.warna)}`;
-  else {
-    const t = teksKartu(c);
-    if (t) isi += `<p style="text-align:center;text-wrap:balance">${t}</p>`;
-  }
   // Pilihan hanya untuk kartu di tangan sendiri; kartu di buangan atau meja hanya dilihat.
   if (saya().tangan.includes(id)) {
     const p = pilihanKartu(S.v, S.sah, id);
