@@ -17,7 +17,7 @@ import {
   IKON_EKONOM, IKON_KARTU, IKON_UANG, WARNA_PEMAIN, cip, htmlAturan, htmlSets, htmlSetsPendek, jumlah, koin,
   barisGiliran, namaWarna, setBeda, tangga, teksCatat, teksSisa,
 } from './meja-html.js';
-import { $, S, buka, kelompokSorot, kursiKomputer, pesan, saya, tombol, tutup } from './meja-keadaan.js';
+import { $, S, buka, kelompokSorot, kursiKomputer, pesan, saya, tombol, tutup, besarkan, kecilkan } from './meja-keadaan.js';
 import { aturLembarWajib, bukaUlangWajib, kepalaTanya, lembarBagi, lembarBayar, lembarBuang, lembarPilih, tujuanBagi } from './meja-jawab.js';
 
 export { pesan } from './meja-keadaan.js';
@@ -45,6 +45,7 @@ export function pasangSumber(sumber: SumberMeja): void {
   app.innerHTML = '<div id="status" hidden></div><div id="lawan"></div><div id="atas"></div><div id="tengah"></div>' +
     '<button id="jalan" aria-label="Jalannya permainan. Ketuk untuk riwayat lengkap"></button>' +
     '<div id="tangan"><div id="jumlahTangan" aria-live="polite"></div><div id="kartu"></div></div>' +
+    '<button id="pulih" hidden>Kembali ke pilihan</button>' +
     '<div id="tirai"><div id="lembar" role="dialog" aria-modal="true"></div></div>' +
     '<div id="kotak" hidden><div role="alertdialog" aria-modal="true" aria-labelledby="kotakJudul"></div></div>';
   S.lembarWajib = false;
@@ -414,6 +415,8 @@ function ketuk(e: Event): void {
   if (!b) return;
   const d = b.dataset;
   if (d.tutup !== undefined) return tutupSendiri();
+  if (d.kecilkan !== undefined) return kecilkan();
+  if (b.id === 'pulih') return besarkan();
   if (b.id === 'aturan') return bukaAturan();
   if (b.id === 'jalan') return lihatRiwayat();
   if (b.id === 'buangan') return lihatBuangan();

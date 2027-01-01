@@ -129,6 +129,10 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 /* Lembar bawah */
 #tirai{position:absolute;inset:0;background:#02181cc9;display:none;align-items:flex-end;z-index:5}
 #tirai.b{display:flex}
+/* Jendela keputusan yang dikecilkan: tombol untuk membukanya lagi, di atas tangan */
+#lembar .kecilkan{justify-self:end;margin:-6px -4px -4px 0;font:700 14px "Nunito Sans",sans-serif;color:#f3fbfa;background:#ffffff1f;border-radius:999px;padding:6px 14px;min-height:36px}
+#pulih{position:absolute;right:12px;bottom:calc(150px + env(safe-area-inset-bottom,0px));z-index:6;background:#ffb45e;color:#3b1d00;font:800 16px "Nunito Sans",sans-serif;border-radius:999px;padding:12px 18px;box-shadow:0 6px 18px #0008}
+#pulih[hidden]{display:none}
 #lembar{width:100%;max-height:92%;overflow-y:auto;background:#0f5b65;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));display:grid;gap:12px}
 #lembar h2{font-size:24px;margin:0}
 #lembar p{margin:0;font-size:16px;line-height:1.4}
@@ -146,6 +150,7 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 .cek[aria-pressed=true]{background:#ffb45e;color:#3b1d00}
 .cek b{flex:1}
 .cek b small{display:block;font:700 13px/1.25 "Nunito Sans",sans-serif;opacity:.85}
+.cek .nw{display:inline-block;padding:1px 8px;border-radius:7px;box-shadow:0 0 0 1px #fff6}
 .cek .cw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:baseline;box-shadow:0 0 0 1px #fff8}
 .cek em.lk{font-style:normal;font-size:13px;font-weight:800;background:#ffb45e;color:#3b1d00;border-radius:6px;padding:0 5px;margin-left:5px;white-space:nowrap}
 .jumlah{font:800 18px "Baloo 2",sans-serif}

@@ -81,8 +81,11 @@ export function buka(html: string, wajib = false): void {
   if (wajib) S.wajibTertimpa = false;
   else if (S.lembarWajib) S.wajibTertimpa = true;
   S.lembarWajib = wajib;
-  $('lembar').innerHTML = html + (wajib ? '' : '<button class="t" data-tutup>Tutup</button>');
+  // Jendela keputusan bisa dikecilkan sementara untuk melihat meja di belakangnya.
+  const kecilkan = wajib ? '<button class="kecilkan" data-kecilkan aria-label="Kecilkan jendela untuk melihat meja">Lihat meja</button>' : '';
+  $('lembar').innerHTML = kecilkan + html + (wajib ? '' : '<button class="t" data-tutup>Tutup</button>');
   $('tirai').classList.add('b');
+  pulihkan(false);
   $('lembar').scrollTop = 0;
   rapikanKartu($('lembar'));
 }
@@ -91,9 +94,28 @@ export function tutup(paksa = false): void {
   if (S.lembarWajib && !paksa) return;
   S.lembarWajib = false;
   document.getElementById('tirai')?.classList.remove('b');
+  pulihkan(false);
   const ulang = S.wajibTertimpa && !paksa;
   S.wajibTertimpa = false;
   if (ulang) S.bukaUlang();
+}
+
+/** Kecilkan jendela keputusan: meja terlihat, tombol Kembali ke pilihan muncul. */
+export function kecilkan(): void {
+  if (!S.lembarWajib) return;
+  document.getElementById('tirai')?.classList.remove('b');
+  pulihkan(true);
+}
+
+/** Buka lagi jendela keputusan yang dikecilkan. */
+export function besarkan(): void {
+  document.getElementById('tirai')?.classList.add('b');
+  pulihkan(false);
+}
+
+function pulihkan(tampil: boolean): void {
+  const b = document.getElementById('pulih');
+  if (b) b.hidden = !tampil;
 }
 
 export const tombol = (p: Pilihan[]) => {

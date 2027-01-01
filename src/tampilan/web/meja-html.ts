@@ -89,10 +89,30 @@ function barisMeja(v: Pandangan, pemilik: number, id: string): { chip: string; k
   return { chip: '', ket: '', lengkap: false };
 }
 
-/** Nama kartu di daftar pilihan, dengan warna, jumlah, dan tanda set lengkap kalau dari meja. */
+/** Latar nama properti: warna kelompoknya di meja, atau warna kartunya. null kalau bukan properti berwarna. */
+function latarNama(v: Pandangan, pemilik: number, id: string): string | null {
+  const g = v.pemain[pemilik]?.meja.find((x) => x.kartu.includes(id));
+  if (g) {
+    const w = WARNA_KARTU[g.warna];
+    return `background:${w.latar};color:${w.tulisan}`;
+  }
+  const c = kartu(id);
+  if (c.jenis === 'properti') {
+    const w = WARNA_KARTU[c.warna];
+    return `background:${w.latar};color:${w.tulisan}`;
+  }
+  if (c.jenis === 'dwiwarna') {
+    const [a, b] = c.warna.map((x) => WARNA_KARTU[x]);
+    return `background:linear-gradient(90deg,${a.latar} 50%,${b.latar} 50%);color:#fff;text-shadow:0 1px 2px #000c`;
+  }
+  return null;
+}
+
+/** Nama kartu di daftar pilihan, dengan warna, jumlah, dan tanda set lengkap kalau dari meja. Nama properti berlatar warnanya. */
 export function namaPilihan(v: Pandangan, pemilik: number, id: string): string {
   const m = barisMeja(v, pemilik, id);
-  const nama = `${m.chip}${esc(kartu(id).nama)}`;
+  const latar = latarNama(v, pemilik, id);
+  const nama = latar ? `<span class="nw" style="${latar}">${esc(kartu(id).nama)}</span>` : `${m.chip}${esc(kartu(id).nama)}`;
   if (!m.ket) return `<b>${nama}</b>`;
   return `<b>${nama}<small>${esc(m.ket)}${m.lengkap ? '<em class="lk">Set lengkap</em>' : ''}</small></b>`;
 }
