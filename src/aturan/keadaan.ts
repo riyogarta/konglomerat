@@ -38,6 +38,16 @@ export interface SuratUtang {
 export type Fase = 'lunasi' | 'main' | 'buang' | 'selesai';
 export type JenisTangan = 'properti' | 'uang' | 'aksi';
 
+/** Kelompok dasar tagihan sewa, dicatat saat kartu sewa dimainkan. */
+export interface DasarSewa {
+  warna: Warna;
+  /** Jumlah kartu di kelompok itu. */
+  jumlah: number;
+  /** Ukuran set lengkap warna itu. */
+  ukuran: number;
+  renovasi: boolean;
+}
+
 /** Kartu aksi atau sewa yang sedang diselesaikan, satu sasaran demi satu sasaran (7.1). */
 export interface AksiBerjalan {
   nomor: number;
@@ -47,6 +57,9 @@ export interface AksiBerjalan {
   jenis: string;
   warna: Warna | null;
   kelompok: number | null;
+  /** Sewa: kelompok dasar saat kartu dimainkan, untuk keterangan di layar bayar. Opsional supaya
+   *  ruang tersimpan sebelum field ini ada tetap termuat. */
+  dasar?: DasarSewa;
   jenisTangan: JenisTangan | null;
   ganda: boolean;
   /** Tagihan per sasaran (sewa, Palak, Ulang Tahun). Kunci = kursi. */

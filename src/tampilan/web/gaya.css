@@ -108,7 +108,9 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 .k.a:has(p.s) svg{height:46cqw}.k.a p.s{font-size:6.9cqw;line-height:1.17;padding-top:2.4cqw}.k .n.m{font-size:9.6cqw}.k.a p.m{font-size:7.3cqw;line-height:1.2}
 .k.u>div{background:var(--c)}.k.u svg{height:100%}
 .k .tw{position:absolute;right:3cqw;top:3cqw;padding:1cqw 3cqw;border-radius:9cqw;font:800 7cqw/1.2 "Nunito Sans",sans-serif;box-shadow:0 1cqw 2cqw #0004}
-.k.pilih{outline:4px solid #ffb45e;outline-offset:-4px}
+/* Kartu terpilih (jendela Buang kartu): bingkai tebal di dalam dan di luar kartu, beserta label. */
+.k.pilih{outline:4px solid #ffb45e;outline-offset:-4px;box-shadow:0 0 0 4px #ffb45e,0 0 0 7px #3b1d00,0 3px 0 7px #0005}
+.k .tanda{position:absolute;left:50%;bottom:5cqw;transform:translateX(-50%);z-index:1;background:#ffb45e;color:#3b1d00;padding:1.5cqw 6cqw;border-radius:9cqw;font:800 12cqw/1.1 "Baloo 2",sans-serif;box-shadow:0 1cqw 3cqw #0006;white-space:nowrap}
 .besar{width:172px;margin:auto}
 /* Kartu besar: tinggi mengikuti isi supaya keterangan selalu utuh. */
 .besar .k:not(.u){aspect-ratio:auto;min-height:240.8px}
@@ -138,6 +140,9 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 .cek .cw{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:baseline;box-shadow:0 0 0 1px #fff8}
 .cek em.lk{font-style:normal;font-size:13px;font-weight:800;background:#ffb45e;color:#3b1d00;border-radius:6px;padding:0 5px;margin-left:5px;white-space:nowrap}
 .jumlah{font:800 18px "Baloo 2",sans-serif}
+/* Peringatan di layar bayar: tempatnya selalu ada, isinya disembunyikan kalau tidak perlu. */
+#lembar .ingat{min-height:calc(2 * 1.4em)}
+#lembar .ingat.sembunyi{visibility:hidden}
 
 /* Aturan Main */
 #am{display:grid;gap:7px}#am details{background:#0c4a53;border-radius:12px}#am summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;font:700 18px/1.1 "Baloo 2",system-ui,sans-serif;list-style:none}#am summary::-webkit-details-marker{display:none}#am summary::after{content:"+";font-size:24px;color:#ffb45e}#am details[open] summary::after{content:"\2212"}#am summary:focus-visible{outline:3px solid #ffd9a8;border-radius:12px}

@@ -78,11 +78,16 @@ export function lembarBayar(judul: string): void {
   const tidak = pilihanJawab(v, S.sah).filter((p) => p.langkah.jenis === 'tidak');
   const total = [...S.dipilih].reduce((a, id) => a + nilaiAset(id), 0);
   const letak = (id: string) => (saya().bank.includes(id) ? 'bank' : 'meja');
-  // Dasar sewa: kelompok penagih, supaya jelas dari mana tagihannya.
+  // Dasar sewa: kelompok penagih saat kartu sewa dimainkan, supaya jelas dari mana tagihannya.
+  // Data lama tanpa aksi.dasar: dihitung dari meja penagih sekarang.
   const x = v.aksi;
-  const dasar = x?.jenis === 'sewa' ? v.pemain[x.pelaku]?.meja.find((g) => g.id === x.kelompok) : undefined;
+  let dasar = x?.jenis === 'sewa' ? x.dasar : undefined;
+  if (x?.jenis === 'sewa' && !dasar) {
+    const g = v.pemain[x.pelaku]?.meja.find((m) => m.id === x.kelompok);
+    if (g) dasar = { warna: g.warna, jumlah: g.kartu.length, ukuran: INFO_WARNA[g.warna].ukuranSet, renovasi: !!g.renovasi };
+  }
   const ketDasar = dasar
-    ? `<p class="sub">Dasar sewa: ${esc(namaWarna(dasar.warna))} milik ${esc(v.pemain[x!.pelaku].nama)}, ${dasar.kartu.length} dari ${INFO_WARNA[dasar.warna].ukuranSet} kartu${dasar.renovasi ? ', dengan Renovasi' : ''}${x!.ganda ? ', sewa ganda' : ''}.</p>`
+    ? `<p class="sub">Dasar sewa: ${esc(namaWarna(dasar.warna))} milik ${esc(v.pemain[x!.pelaku].nama)}, ${dasar.jumlah} dari ${dasar.ukuran} kartu${dasar.renovasi ? ', dengan Renovasi' : ''}${x!.ganda ? ', sewa ganda' : ''}.</p>`
     : '';
   const isi = ketDasar + (aset.length
     ? `<p class="sub">Pilih yang kamu bayarkan. Tidak ada kembalian. Kartu di tangan tidak bisa dipakai.</p>` +
@@ -91,7 +96,8 @@ export function lembarBayar(judul: string): void {
         .map((id) => `<button class="cek" data-aset="${esc(id)}" aria-pressed="${S.dipilih.has(id)}">${namaPilihan(v, v.kursi, id)}<span>${letak(id) === 'bank' ? 'Bank' : 'Meja'}, ${nilaiAset(id)} Keping</span></button>`)
         .join('') +
       `<p class="jumlah">Dipilih ${total} dari ${tagihan} Keping</p>` +
-      (total < tagihan ? '<p class="sub">Kurang dari tagihan hanya boleh kalau semua hartamu diserahkan; sisanya menjadi Surat Utang.</p>' : '')
+      // Peringatan selalu ada dan hanya disembunyikan, supaya baris lain tidak bergeser saat pilihan berubah.
+      `<p class="sub ingat${total < tagihan ? '' : ' sembunyi'}" id="kurang"${total < tagihan ? '' : ' aria-hidden="true"'}>Kurang dari tagihan hanya boleh kalau semua hartamu diserahkan; sisanya menjadi Surat Utang.</p>`
     : '<p>Kamu tidak punya apa-apa untuk membayar. Kekurangannya menjadi satu Surat Utang.</p>');
   buka(judul + isi + `<button class="t p" id="bayar">Bayar</button>` + tombol(tidak), true);
 }
@@ -131,7 +137,10 @@ export function lembarBuang(): void {
   const tangan = saya().tangan;
   const n = tangan.length - 7;
   buka(`<h2>Buang ${n} kartu</h2><p class="sub">Tanganmu ${tangan.length} kartu. Sisakan 7.</p>` +
-    `<div class="deret">${tangan.map((id) => htmlKartu(id, { kelas: S.dipilih.has(id) ? 'pilih' : '' }).replace('data-kartu=', 'data-buang=')).join('')}</div>` +
+    `<div class="deret">${tangan.map((id) => {
+      const buang = S.dipilih.has(id);
+      return htmlKartu(id, { kelas: buang ? 'pilih' : '', ditekan: buang, tanda: buang ? 'Dibuang' : undefined }).replace('data-kartu=', 'data-buang=');
+    }).join('')}</div>` +
     `<button class="t p" id="buang" ${S.dipilih.size === n ? '' : 'disabled'}>Buang ${S.dipilih.size} dari ${n}</button>`, true);
 }
 

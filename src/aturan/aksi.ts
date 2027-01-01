@@ -60,6 +60,7 @@ export function bentukAksi(k: Keadaan, s: number, id: string, p: ParamAksi, luna
     x.jenis = 'sewa';
     x.warna = g.warna;
     x.kelompok = g.id;
+    x.dasar = { warna: g.warna, jumlah: g.kartu.length, ukuran: INFO_WARNA[g.warna].ukuranSet, renovasi: !!g.renovasi };
     x.ganda = c.ganda;
     for (const l of lawan) x.tagihan[String(l)] = sewa * (c.ganda ? 2 : 1);
     x.sasaran = lawan;

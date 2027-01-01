@@ -65,22 +65,28 @@ function kelasTeks(polos: string): string {
  * `warnaMeja`: warna kartu serbaguna yang sudah diletakkan, ditunjukkan sebagai tanda kecil.
  * `kecil`: kartu di tangan (mockup-meja.html): hanya gambar, nilai, dan nama. Keterangan muncul saat diketuk.
  */
-export function htmlKartu(id: string, opsi: { kelas?: string; warnaMeja?: Warna; label?: string; kecil?: boolean } = {}): string {
+export function htmlKartu(
+  id: string,
+  opsi: { kelas?: string; warnaMeja?: Warna; label?: string; kecil?: boolean; ditekan?: boolean; tanda?: string } = {},
+): string {
   const c = kartu(id);
   const g = gambarKartu(id);
   const kelas = ['k', opsi.kelas ?? ''];
   if (opsi.kecil) kelas.push('kc');
   const label = esc(opsi.label ?? c.nama);
-  const data = `data-kartu="${esc(id)}"`;
+  // ditekan: kartu sebagai tombol pilihan (aria-pressed). tanda: label terlihat di kartu, misalnya "Dibuang".
+  let data = `data-kartu="${esc(id)}"`;
+  if (opsi.ditekan !== undefined) data += ` aria-pressed="${opsi.ditekan}"`;
+  const tanda = opsi.tanda ? `<span class="tanda">${esc(opsi.tanda)}</span>` : '';
   if (c.jenis === 'uang') {
     kelas.push('u');
-    return `<button class="${kelas.join(' ').replace(/ +/g, ' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${g.svg}</div></button>`;
+    return `<button class="${kelas.join(' ').replace(/ +/g, ' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${g.svg}${tanda}</div></button>`;
   }
   const nama = namaDiKartu(c);
   const nilai = c.nilai === null ? '' : `<span class="v">${c.nilai}</span>`;
   if (opsi.kecil) {
     if (c.jenis !== 'properti') kelas.push('a');
-    return `<button class="${kelas.join(' ').replace(/ +/g, ' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${g.svg}${nilai}<span class="nm">${esc(nama)}</span></div></button>`;
+    return `<button class="${kelas.join(' ').replace(/ +/g, ' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${g.svg}${nilai}<span class="nm">${esc(nama)}</span>${tanda}</div></button>`;
   }
   const panjang = nama.length > 14 ? ' m' : '';
   let isi = g.svg + nilai;
@@ -104,7 +110,7 @@ export function htmlKartu(id: string, opsi: { kelas?: string; warnaMeja?: Warna;
     const w = WARNA_KARTU[opsi.warnaMeja];
     isi += `<span class="tw" style="background:${w.latar};color:${w.tulisan}">${namaWarna(opsi.warnaMeja)}</span>`;
   }
-  return `<button class="${kelas.join(' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${isi}</div></button>`;
+  return `<button class="${kelas.join(' ').trim()}" ${data} style="--c:${g.c};--k:${g.k}" aria-label="${label}"><div>${isi}${tanda}</div></button>`;
 }
 
 /** Punggung kartu (dek). */

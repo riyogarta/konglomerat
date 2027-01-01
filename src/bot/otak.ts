@@ -334,7 +334,7 @@ function nilai(v: Pandangan, l: Langkah): number {
     case 'gantiWarna':
       return -1;
     case 'lunasi':
-      return 100 - nilaiPegang(v, l.kartu);
+      return 100 - nilaiTebus(v, l.kartu, l.penerima);
     case 'pk': {
       const r = v.riwayat.find((h) => h.nomor === l.nomor);
       if (!r || r.pelaku === v.kursi) return -1;
@@ -391,6 +391,118 @@ function nilai(v: Pandangan, l: Langkah): number {
   }
 }
 
+/** Kartu aksi yang bisa langsung dipakai penerima pelunasan untuk menyerang atau menagih. */
+const AKSI_RUGI = new Set<string>([
+  'steal_set', 'steal_color', 'steal_one_each', 'strip_properties', 'steal_bank_each', 'strip_bank',
+  'swap_bank', 'charge_ten', 'force_debt', 'steal_hand_type', 'jail', 'sting', 'birthday',
+]);
+/** Kartu pelunasan yang wajib masuk bank penerima (7.6). */
+const WAJIB_BANK = new Set<string>(['extra_turn', 'rent_booster', 'block', 'rewind']);
+
+/** Jumlah kartu warna w milik p di luar set lengkap. */
+function sisaWarna(p: PandanganPemain, w: Warna): number {
+  return p.meja.filter((g) => g.warna === w && !lengkap(g)).reduce((n, g) => n + g.kartu.length, 0);
+}
+
+/** Menambah `tambah` kartu warna w ke meja p melengkapi set warna baru. */
+function melengkapi(p: PandanganPemain, w: Warna, tambah = 1): boolean {
+  return !warnaSet(p.meja).has(w) && sisaWarna(p, w) + tambah >= INFO_WARNA[w].ukuranSet;
+}
+
+/**
+ * Kerugian menyerahkan kartu id ke penerima q untuk melunasi Surat Utang (makin kecil makin baik).
+ * Yang utama kerugian karena penerima menguat; nilai kartu bagi bot sendiri dihitung setengah.
+ */
+function nilaiTebus(v: Pandangan, id: string, q: number): number {
+  const c = kartu(id);
+  const a = idAksi(id);
+  const p = v.pemain[q];
+  if (a === 'inflation') return 1e6;
+  const sendiri = nilaiPegang(v, id) * 0.5;
+  if (c.jenis === 'uang') return c.nilai + sendiri;
+  if (c.jenis === 'sewa') {
+    const bisa = p.meja.some((g) => (!c.warna || c.warna.includes(g.warna)) && sewaKelompok(g) > 0);
+    return (bisa ? 40 : 1) + c.nilai + sendiri;
+  }
+  if (c.jenis === 'aksi') {
+    if (a && AKSI_RUGI.has(a)) return 40 + (c.nilai ?? 0) + sendiri;
+    if (a && WAJIB_BANK.has(a)) return (c.nilai ?? 0) + sendiri;
+    return 10 + (c.nilai ?? 0) + sendiri;
+  }
+  // Properti: penerima memilih warnanya.
+  const warna: Warna[] = c.jenis === 'properti' ? [c.warna] : c.jenis === 'dwiwarna' ? [...c.warna] : p.meja.map((g) => g.warna);
+  let rugi = c.nilai + 2;
+  for (const w of warna) {
+    if (melengkapi(p, w)) rugi = Math.max(rugi, jumlahSet(p) >= 2 ? MENANG : 80 + c.nilai);
+    else if (sisaWarna(p, w)) rugi = Math.max(rugi, 15 + c.nilai);
+  }
+  return rugi + sendiri;
+}
+
+/** Nilai properti atau kartu bank id bagi bot saat memilih yang disimpan dari Sita Aset atau Kena Pajak. */
+function nilaiSimpanBagi(v: Pandangan, id: string): number {
+  const g = kelompokDari(v.pemain[v.kursi], id);
+  if (!g) return nilaiKartu(id);
+  return nilaiKartu(id) + (lengkap(g) ? 20 : 0) + g.kartu.length;
+}
+
+/**
+ * Susun sendiri langkah bagi (Sita Aset, Kena Pajak): simpan kartu paling berharga, sisanya
+ * dibagikan satu per satu, yang paling berharga dulu, ke pemain yang paling tertinggal.
+ * Tidak memberi properti yang melengkapi set lawan yang sudah punya dua set lengkap.
+ */
+function susunBagi(v: Pandangan): Langkah | null {
+  const me = v.pemain[v.kursi];
+  const bankSaja = v.aksi?.jenis === 'strip_bank';
+  const isi = bankSaja ? [...me.bank] : me.meja.flatMap((g) => g.kartu);
+  if (!isi.length) return null;
+  const urut = [...isi].sort((a, b) => nilaiSimpanBagi(v, b) - nilaiSimpanBagi(v, a) || (a < b ? -1 : 1));
+  const simpan = urut[0];
+  const lain = v.pemain.map((_, i) => i).filter((i) => i !== v.kursi);
+  if (!lain.length) return null;
+  const dapat = new Map<number, { n: number; nilai: number; warna: Map<Warna, number> }>();
+  for (const q of lain) dapat.set(q, { n: 0, nilai: 0, warna: new Map() });
+  const ke: Record<string, number> = {};
+  for (const id of urut.slice(1)) {
+    const w = bankSaja ? null : kelompokDari(me, id)!.warna;
+    let terbaik = lain[0];
+    let skorTerbaik = -Infinity;
+    for (const q of lain) {
+      const p = v.pemain[q];
+      const d = dapat.get(q)!;
+      let s = -(jumlahSet(p) * 10 + (aset(p) + d.nilai) * 0.5 + d.n * 6);
+      if (w) {
+        const tambah = (d.warna.get(w) ?? 0) + 1;
+        if (melengkapi(p, w, tambah)) s -= jumlahSet(p) >= 2 ? MENANG : 40;
+      }
+      if (s > skorTerbaik) {
+        skorTerbaik = s;
+        terbaik = q;
+      }
+    }
+    ke[id] = terbaik;
+    const d = dapat.get(terbaik)!;
+    d.n++;
+    d.nilai += nilaiKartu(id);
+    if (w) d.warna.set(w, (d.warna.get(w) ?? 0) + 1);
+  }
+  return { jenis: 'bagi', simpan, ke };
+}
+
+/** Pemeriksaan yang sama dengan terapkan() case 'bagi', dari pandangan sendiri. */
+function bagiSah(v: Pandangan, l: Langkah): boolean {
+  if (l.jenis !== 'bagi') return false;
+  const me = v.pemain[v.kursi];
+  const isi = v.aksi?.jenis === 'strip_bank' ? me.bank : me.meja.flatMap((g) => g.kartu);
+  if (!isi.includes(l.simpan)) return false;
+  const lepas = isi.filter((id) => id !== l.simpan);
+  for (const id of lepas) {
+    const q = l.ke[id];
+    if (!Number.isInteger(q) || q === v.kursi || q < 0 || q >= v.pemain.length) return false;
+  }
+  return Object.keys(l.ke).every((id) => lepas.includes(id));
+}
+
 /** Kartu yang dibuang saat tangan lebih dari 7: yang paling rela dilepas. */
 function pilihBuang(v: Pandangan): Langkah {
   const tangan = v.pemain[v.kursi].tangan;
@@ -429,6 +541,10 @@ export function pilihLangkah(v: Pandangan, sah: Langkah[], benih: number, ingat:
   tahanUang = tahan;
   if (v.fase === 'buang' && !v.tanya && v.giliran === v.kursi && sah.every((l) => l.jenis === 'buang')) {
     return [pilihBuang(v), b];
+  }
+  if (v.tanya?.jenis === 'bagi' && sah.some((l) => l.jenis === 'bagi')) {
+    const l = susunBagi(v);
+    if (l && bagiSah(v, l)) return [l, b];
   }
   const skor = sah.map((l) => nilai(v, l));
   const maks = Math.max(...skor);

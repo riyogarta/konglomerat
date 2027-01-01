@@ -285,6 +285,14 @@ function bukaAturan(): void {
 
 // ---------- Ketukan ----------
 
+/** Gambar ulang lembar yang sedang terbuka karena pilihan berubah; posisi gulir dipertahankan. */
+function gambarUlang(f: () => void): void {
+  const l = $('lembar');
+  const y = l.scrollTop;
+  f();
+  l.scrollTop = y;
+}
+
 function ketuk(e: Event): void {
   if (!S.sumber) return;
   const el = e.target as HTMLElement;
@@ -302,27 +310,28 @@ function ketuk(e: Event): void {
     return S.sumber.gantiBot?.(+d.gantibot);
   }
   if (d.o !== undefined) return kirim(S.pilihanAktif[+d.o].langkah);
+  // Memilih di jendela yang sama: lembar digambar ulang tanpa melompat ke atas.
   if (d.buang) {
     if (S.dipilih.has(d.buang)) S.dipilih.delete(d.buang);
     else if (S.dipilih.size < saya().tangan.length - 7) S.dipilih.add(d.buang);
-    return lembarBuang();
+    return gambarUlang(lembarBuang);
   }
   if (d.aset) {
     if (S.dipilih.has(d.aset)) S.dipilih.delete(d.aset);
     else S.dipilih.add(d.aset);
-    return lembarBayar(kepalaTanya());
+    return gambarUlang(() => lembarBayar(kepalaTanya()));
   }
   if (d.prop) {
     S.pilihProp = S.pilihProp === d.prop ? null : d.prop;
-    return lembarPilih(kepalaTanya());
+    return gambarUlang(() => lembarPilih(kepalaTanya()));
   }
   if (d.bank) {
     S.pilihBank = S.pilihBank === d.bank ? null : d.bank;
-    return lembarPilih(kepalaTanya());
+    return gambarUlang(() => lembarPilih(kepalaTanya()));
   }
   if (d.simpan) {
     S.simpan = d.simpan;
-    return lembarBagi(kepalaTanya());
+    return gambarUlang(() => lembarBagi(kepalaTanya()));
   }
   if (d.kartu) return lihatKartu(d.kartu);
   if (d.l !== undefined) return lihatLawan(+d.l);
