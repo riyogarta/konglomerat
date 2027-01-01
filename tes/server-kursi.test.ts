@@ -68,7 +68,7 @@ describe('bot sementara dan ambil kembali kursi', () => {
     expect(r.kursi[0].diganti).toBe(false);
   });
 
-  it('tersambung lagi dalam 10 detik: kursi tidak pernah dimainkan bot, tanpa pengumuman', () => {
+  it('tersambung lagi dalam 20 detik: kursi tidak pernah dimainkan bot, tanpa pengumuman', () => {
     const k = siapkan(2);
     tangan(k, 0, ['u01']);
     const r = ruangMain(k);

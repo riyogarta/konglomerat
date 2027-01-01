@@ -141,7 +141,7 @@ export function aturBerhenti(r: Ruang, jam: number): Kabar[] {
 }
 
 /** Lama sambungan boleh putus sebelum kursinya dimainkan bot (keputusan pemilik gim 2 Januari 2027). */
-export const TENGGANG_PUTUS = 10_000;
+export const TENGGANG_PUTUS = 20_000;
 
 /**
  * Pemain putus koneksi. Selama permainan kursinya dimainkan bot sementara (8),
