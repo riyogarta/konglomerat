@@ -107,8 +107,7 @@ const tirai = () => '<div id="tirai"><div id="lembar" role="dialog" aria-modal="
 
 /** Saat melihat meja terakhir dari layar pemenang: tombol untuk kembali ke hasil. */
 function tombolKembaliHasil(): void {
-  const bar = $('bar');
-  if (bar && !$('keHasil')) bar.insertAdjacentHTML('afterbegin', '<button class="t p" id="keHasil">Hasil</button>');
+  if (!$('keHasil')) app.insertAdjacentHTML('beforeend', '<button id="keHasil">Kembali ke hasil</button>');
 }
 
 function bukaAturan(): void {
