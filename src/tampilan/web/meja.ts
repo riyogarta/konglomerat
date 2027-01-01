@@ -1,0 +1,346 @@
+/// <reference lib="dom" />
+// Layar meja, mengikuti mockup-meja.html (acuan 1 Januari 2027: layar ponsel sekitar 390 x 710).
+// Layar hanya membaca pandangan kursinya sendiri dan daftar langkah sah dari sumber meja
+// (server lewat WebSocket, atau sumber buatan di tes), lalu mengirim satu langkah.
+// Tahap 4: sisa Batas Waktu, berhenti sementara, Ganti dengan bot, dan Ambil kembali.
+
+import { idAksi, kartu } from '../../aturan/kartu.js';
+import type { Langkah } from '../../aturan/langkah.js';
+import { sewaKelompok } from '../../aturan/meja.js';
+import { esc, gambarKartu, htmlKartu, namaDiKartu, teksKartu } from '../kartu.js';
+import { suratSvg } from '../ttd.js';
+import { pilihanKartu } from '../pilihan.js';
+import { KABAR_EKONOMI } from '../teks-aturan.js';
+import type { Kiriman, SumberMeja } from '../sumber.js';
+import { rapikanKartu } from './rapikan.js';
+import {
+  IKON_EKONOM, IKON_KARTU, IKON_UANG, WARNA_PEMAIN, cip, htmlAturan, htmlSets, htmlSetsPendek, jumlah, koin,
+  namaWarna, setBeda, tangga, teksCatat, teksSisa,
+} from './meja-html.js';
+import { $, S, buka, kelompokSorot, kursiKomputer, pesan, saya, tombol, tutup } from './meja-keadaan.js';
+import { aturLembarWajib, bukaUlangWajib, kepalaTanya, lembarBagi, lembarBayar, lembarBuang, lembarPilih } from './meja-jawab.js';
+
+export { pesan } from './meja-keadaan.js';
+
+S.bukaUlang = bukaUlangWajib;
+let jamSisa = 0;
+const terpasang = new WeakSet<Element>();
+
+/** Pasang meja dari sebuah sumber di dalam #app. */
+export function pasangSumber(sumber: SumberMeja): void {
+  const app = $('app');
+  app.innerHTML = '<div id="status" hidden></div><div id="lawan"></div><div id="atas"></div><div id="tengah"></div>' +
+    '<button id="jalan" aria-label="Jalannya permainan. Ketuk untuk riwayat lengkap"></button>' +
+    '<div id="tangan"><div id="kartu"></div></div>' +
+    '<div id="tirai"><div id="lembar" role="dialog" aria-modal="true"></div></div>';
+  S.lembarWajib = false;
+  S.kunciWajib = '';
+  S.wajibTertimpa = false;
+  S.sumber = sumber;
+  if (!terpasang.has(app)) {
+    terpasang.add(app);
+    app.addEventListener('click', ketuk);
+    app.addEventListener('change', (e) => {
+      const s = e.target as HTMLSelectElement;
+      if (S.sumber && s.dataset?.ke) S.keBagi[s.dataset.ke] = +s.value;
+    });
+  }
+  sumber.dengar(terima);
+}
+
+/** Lepas meja saat pindah ke layar lain. */
+export function lepasMeja(): void {
+  S.sumber = null;
+  S.ruang = null;
+  clearInterval(jamSisa);
+  jamSisa = 0;
+}
+
+/** Tampilkan penolakan dari server. Jendela keputusan dibuka lagi kalau masih perlu. */
+export function tampilkanTolak(alasan: string): void {
+  if (!S.sumber) return;
+  S.kunciWajib = '';
+  aturLembarWajib();
+  pesan(alasan);
+}
+
+function terima(k: Kiriman): void {
+  if (!S.sumber) return;
+  S.v = k.pandangan;
+  S.sah = k.sah;
+  S.ruang = k.ruang ?? null;
+  S.tenggat = k.tenggat ?? null;
+  gambar();
+  aturLembarWajib();
+  clearInterval(jamSisa);
+  jamSisa = S.tenggat === null ? 0 : window.setInterval(gambarSisa, 500);
+}
+
+function kirim(l: Langkah): void {
+  if (!S.sumber) return;
+  const bekas = S.lembarWajib;
+  tutup(true);
+  const h = S.sumber.kirim(l);
+  if (!h.ok) {
+    if (bekas) S.kunciWajib = '';
+    aturLembarWajib();
+    pesan(h.alasan);
+  }
+}
+
+// ---------- Meja ----------
+
+function gambarSisa(): void {
+  const el = document.getElementById('sisa');
+  if (!el || S.tenggat === null) return;
+  const ms = S.tenggat - Date.now();
+  el.textContent = teksSisa(ms);
+  el.classList.toggle('mepet', ms < 30_000);
+}
+
+/** Baris keadaan kursi: berhenti sementara, atau kursi sendiri sedang dimainkan bot. */
+function gambarStatus(): void {
+  const r = S.ruang;
+  const el = $('status');
+  let isi = '';
+  if (r?.berhenti) isi = '<span>Permainan berhenti sementara sampai ada pemain yang kembali.</span>';
+  else if (r?.kursi[r.kursiSaya]?.diganti)
+    isi = r.mintaKembali
+      ? '<span>Kursimu diambil lagi setelah giliran bot selesai.</span>'
+      : '<span>Kursimu sekarang dimainkan bot.</span><button class="t p" id="ambilKembali">Ambil kembali</button>';
+  el.innerHTML = isi;
+  el.hidden = !isi;
+}
+
+function gambar(): void {
+  const v = S.v;
+  const n = v.pemain.length;
+  const urut = Array.from({ length: n - 1 }, (_, i) => (v.kursi + 1 + i) % n);
+  const sorot = kelompokSorot();
+  gambarStatus();
+  $('lawan').style.gridTemplateColumns = `repeat(${Math.max(n - 1, 2)},minmax(0,1fr))`;
+  $('lawan').innerHTML = urut
+    .map((i) => {
+      const p = v.pemain[i];
+      const putus = S.ruang && S.ruang.kursi[i]?.jenis === 'manusia' && !S.ruang.kursi[i].terhubung;
+      return `<button class="l${kursiKomputer(i) ? ' kom' : ''} ${v.giliran === i && v.fase !== 'selesai' ? 'on' : ''}" data-l="${i}" style="--c:${WARNA_PEMAIN[i]}">` +
+        `<b class="n">${esc(p.nama)}</b>` +
+        `<span class="r"><span aria-label="Bank ${jumlah(p.bank)} Keping">${IKON_UANG}${jumlah(p.bank)}</span>` +
+        `<span aria-label="${p.jumlahTangan} kartu di tangan">${IKON_KARTU}${p.jumlahTangan}</span>${p.penjara ? '<span class="pj">Penjara</span>' : ''}` +
+        `${putus ? '<span class="pj" aria-label="Terputus">Putus</span>' : ''}</span>` +
+        `<span class="cip">${cip(p.meja, sorot)}</span></button>`;
+    })
+    .join('');
+
+  const aku = saya();
+  const giliranku = v.giliran === v.kursi && v.fase !== 'selesai';
+  const sisa = S.tenggat === null ? '' : `<span id="sisa" role="timer" aria-label="Sisa waktu">${teksSisa(S.tenggat - Date.now())}</span>`;
+  let bar = '';
+  if (v.fase === 'selesai') bar = `<h1>Permainan selesai</h1>${S.ruang ? '' : '<button class="t p" id="hasil">Lihat hasil</button>'}`;
+  else if (giliranku) {
+    bar = `<h1>${v.fase === 'lunasi' ? 'Tebus Surat Utang' : 'Giliranmu'}</h1>${sisa}`;
+    if (v.fase === 'main')
+      bar += `<span id="pip" role="img" aria-label="Sudah meletakkan ${v.diletakkan} dari 3 kartu">${[0, 1, 2].map((i) => `<u class="${i < v.diletakkan ? 'f' : ''}"></u>`).join('')}</span>`;
+    if (S.sah.some((l) => l.jenis === 'selesai')) bar += '<button class="t p" id="selesai">Selesai</button>';
+  } else bar = `<h1>Giliran ${esc(v.pemain[v.giliran].nama)}</h1>${sisa}`;
+  bar += '<button class="t q" id="aturan" aria-label="Aturan Main">?</button>';
+
+  // Tumpukan buangan terbuka: kartu teratas terlihat, diketuk untuk melihat semuanya.
+  const atas = v.buangan.at(-1);
+  const buangan = atas
+    ? `<button class="pile buang" id="buangan" aria-label="Buangan ${v.jumlahBuangan} kartu, paling atas ${esc(kartu(atas).nama)}. Ketuk untuk melihat semuanya" style="background:${gambarKartu(atas).c}">${gambarKartu(atas).svg}<em>${v.jumlahBuangan}</em></button>`
+    : `<button class="pile buang kosong" id="buangan" aria-label="Buangan kosong"><em>0</em></button>`;
+  // Kabar Ekonomi selalu tampil, juga saat Kartu Tambahan mati (7.13).
+  $('atas').innerHTML = `<div id="bar">${bar}</div>
+<div id="dek"><div class="pile back" role="img" aria-label="Dek ${v.jumlahDek} kartu"><em>${v.jumlahDek}</em></div>${buangan}` +
+    `<div id="ekonom" aria-label="Kabar Ekonomi">${IKON_EKONOM}<span>${esc(KABAR_EKONOMI[Math.min(v.inflasi, 3)])}</span></div></div>`;
+
+  // Surat Utang: yang kupegang, dan punyaku yang dipegang orang. Tampil di sebelah bank.
+  const pegang = new Map<number, number>();
+  const utang = new Map<number, number>();
+  for (const u of v.surat) {
+    if (u.pemegang === v.kursi) pegang.set(u.pemilik, (pegang.get(u.pemilik) ?? 0) + 1);
+    if (u.pemilik === v.kursi && u.pemegang !== null) utang.set(u.pemegang, (utang.get(u.pemegang) ?? 0) + 1);
+  }
+  const surat = [
+    ...[...pegang].map(([s, x]) => `<button class="su" data-surat="${s}" style="--c:${WARNA_PEMAIN[s]}">${esc(v.pemain[s].nama)} berutang<br>${x} kartu</button>`),
+    ...[...utang].map(([s, x]) => `<button class="su" data-surat="${v.kursi}" style="--c:${WARNA_PEMAIN[v.kursi]}">Kamu berutang<br>ke ${esc(v.pemain[s].nama)}${x > 1 ? ` (${x})` : ''}</button>`),
+  ].join('');
+
+  $('tengah').innerHTML = `<div><h2>Propertimu <small>${setBeda(aku.meja)} dari 3 set lengkap</small></h2>${htmlSetsPendek(aku.meja, sorot)}</div>
+<div><h2>Bankmu <small>${jumlah(aku.bank)} Keping</small></h2><div class="uang">${aku.bank.length || !surat ? koin(aku.bank) : ''}${surat}</div></div>`;
+
+  $('jalan').innerHTML = v.log.length
+    ? v.log.slice(-4).map((x, i, a) => `<div${i === a.length - 1 ? ' class="baru"' : ''}>${teksCatat(v, x)}</div>`).join('')
+    : '<div class="baru">Permainan dimulai.</div>';
+
+  $('kartu').innerHTML = aku.tangan.map((id) => htmlKartu(id, { kecil: true })).join('') || '<span class="kosong">Tanganmu kosong.</span>';
+}
+
+// ---------- Lembar keterangan ----------
+
+function alasanTidakBisa(id: string): string {
+  const v = S.v;
+  if (v.fase === 'selesai') return 'Permainan sudah selesai.';
+  if (S.ruang?.kursi[S.ruang.kursiSaya]?.diganti) return 'Kursimu sedang dimainkan bot.';
+  if (v.giliran !== v.kursi) return 'Tunggu giliranmu.';
+  if (v.tanya || v.aksi || v.pk) return 'Tunggu aksi yang sedang berjalan selesai.';
+  if (v.fase === 'buang') return 'Buang dulu kartu sampai tersisa 7.';
+  if (v.diletakkan >= 3) return 'Kamu sudah meletakkan 3 kartu.';
+  if (idAksi(id) === 'inflation') return 'Inflasi tidak bisa dimainkan atau disimpan di bank.';
+  if (idAksi(id) === 'block') return 'Tidak! dipakai saat lawan mengenaimu.';
+  return 'Kartu ini belum bisa dipakai sekarang.';
+}
+
+function lihatKartu(id: string): void {
+  const c = kartu(id);
+  let isi = `<div class="besar">${htmlKartu(id)}</div>`;
+  if (namaDiKartu(c) !== c.nama) isi += `<p style="text-align:center"><b>${esc(c.nama)}</b></p>`;
+  if (c.jenis === 'properti') isi += `<p class="sub">${esc(c.kota)}. Sewa kelompok ${namaWarna(c.warna)}, dalam Keping:</p>${tangga(c.warna)}`;
+  else {
+    const t = teksKartu(c);
+    if (t) isi += `<p style="text-align:center;text-wrap:balance">${t}</p>`;
+  }
+  // Pilihan hanya untuk kartu di tangan sendiri; kartu di buangan atau meja hanya dilihat.
+  if (saya().tangan.includes(id)) {
+    const p = pilihanKartu(S.v, S.sah, id);
+    isi += p.length ? tombol(p) : `<p class="sub">${esc(alasanTidakBisa(id))}</p>`;
+  }
+  buka(isi);
+}
+
+function htmlRiwayat(log: string[]): string {
+  return log.length
+    ? `<ol class="riwayat" reversed>${[...log].reverse().map((x) => `<li>${teksCatat(S.v, x)}</li>`).join('')}</ol>`
+    : '<p class="sub">Belum ada langkah.</p>';
+}
+
+function lihatRiwayat(): void {
+  buka(`<h2>Riwayat langkah</h2>${htmlRiwayat(S.v.log)}`);
+  // Pesan meja hanya memuat catatan terakhir; catatan lengkap diminta ke server.
+  S.sumber?.mintaCatatan?.((log) => {
+    if ($('lembar').querySelector('.riwayat')) buka(`<h2>Riwayat langkah</h2>${htmlRiwayat(log)}`);
+  });
+}
+
+/** Isi tumpukan buangan, terbuka untuk semua pemain. Paling atas ditampilkan pertama. */
+function lihatBuangan(): void {
+  const b = S.v.buangan;
+  const isi = b.length
+    ? `<p class="sub">Paling atas di depan. Ketuk kartu untuk melihat keterangannya.</p><div class="deret">${[...b].reverse().map((id) => htmlKartu(id, { kecil: true })).join('')}</div>`
+    : '<p class="sub">Buangan masih kosong.</p>';
+  buka(`<h2>Buangan <small>${b.length} kartu</small></h2>${isi}`);
+}
+
+function lihatLawan(i: number): void {
+  const v = S.v;
+  const p = v.pemain[i];
+  const r = S.ruang;
+  const k = r?.kursi[i];
+  const nama = p.meja.flatMap((g) => g.kartu).map((id) => kartu(id).nama);
+  let ket = k?.jenis === 'manusia' ? (k.diganti ? 'Sekarang dimainkan bot' : k.terhubung ? 'Pemain' : 'Terputus') : 'Dimainkan komputer';
+  if (p.penjara) ket += `. Di penjara, ${p.penjara} giliran lagi`;
+  // Pembuat ruang bisa mengganti pemain yang diam dengan bot sementara (8).
+  const ganti = r && r.pembuat === r.kursiSaya && k?.jenis === 'manusia' && !k.diganti && v.fase !== 'selesai'
+    ? `<button class="t" data-gantibot="${i}">Ganti dengan bot</button>` : '';
+  buka(`<h2>${esc(p.nama)} <small>${p.jumlahTangan} kartu di tangan</small></h2>
+<p class="sub">${esc(ket)}.</p>
+${htmlSets(p.meja, false)}${nama.length ? `<p class="sub">${esc(nama.join(', '))}</p>` : ''}
+<h2>Bank <small>${jumlah(p.bank)} Keping</small></h2><div class="uang">${koin(p.bank)}</div>${ganti}`);
+}
+
+function lihatKelompok(idg: number): void {
+  const g = saya().meja.find((x) => x.id === idg);
+  if (!g) return;
+  buka(`<h2>${namaWarna(g.warna)} <small>Sewa sekarang ${sewaKelompok(g)} Keping</small></h2>
+<div class="deret">${g.kartu.map((id) => htmlKartu(id, { warnaMeja: g.warna })).join('')}${g.renovasi ? htmlKartu(g.renovasi) : ''}</div>
+${g.renovasi ? '<p class="sub">Ada Renovasi, sewa naik 5 Keping.</p>' : ''}${tangga(g.warna)}
+<p class="sub">Ketuk kartu untuk melihat keterangannya.</p>`);
+}
+
+function lihatSurat(s: number): void {
+  const v = S.v;
+  const pegang = v.surat.filter((u) => u.pemilik === s && u.pemegang !== null);
+  const ket = s === v.kursi
+    ? 'Di giliranmu berikutnya, tebus tiap surat dengan satu kartu apa pun dari tanganmu.'
+    : `${esc(v.pemain[s].nama)} menebusnya di gilirannya dengan satu kartu dari tangannya.`;
+  buka(`<div class="besar suratbesar">${suratSvg(v.pemain[s].nama, WARNA_PEMAIN[s])}</div><p>${ket}</p><p class="sub">${pegang.length} surat beredar.</p>`);
+}
+
+function bukaAturan(): void {
+  buka(htmlAturan(S.v?.opsi ?? null), false);
+  S.lembarWajib = false;
+}
+
+// ---------- Ketukan ----------
+
+function ketuk(e: Event): void {
+  if (!S.sumber) return;
+  const el = e.target as HTMLElement;
+  if (el.id === 'tirai') return tutup();
+  const b = el.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.tutup !== undefined) return tutup();
+  if (b.id === 'aturan') return bukaAturan();
+  if (b.id === 'jalan') return lihatRiwayat();
+  if (b.id === 'buangan') return lihatBuangan();
+  if (b.id === 'ambilKembali') return S.sumber.ambilKembali?.();
+  if (d.gantibot !== undefined) {
+    tutup(true);
+    return S.sumber.gantiBot?.(+d.gantibot);
+  }
+  if (d.o !== undefined) return kirim(S.pilihanAktif[+d.o].langkah);
+  if (d.buang) {
+    if (S.dipilih.has(d.buang)) S.dipilih.delete(d.buang);
+    else if (S.dipilih.size < saya().tangan.length - 7) S.dipilih.add(d.buang);
+    return lembarBuang();
+  }
+  if (d.aset) {
+    if (S.dipilih.has(d.aset)) S.dipilih.delete(d.aset);
+    else S.dipilih.add(d.aset);
+    return lembarBayar(kepalaTanya());
+  }
+  if (d.prop) {
+    S.pilihProp = S.pilihProp === d.prop ? null : d.prop;
+    return lembarPilih(kepalaTanya());
+  }
+  if (d.bank) {
+    S.pilihBank = S.pilihBank === d.bank ? null : d.bank;
+    return lembarPilih(kepalaTanya());
+  }
+  if (d.simpan) {
+    S.simpan = d.simpan;
+    return lembarBagi(kepalaTanya());
+  }
+  if (d.kartu) return lihatKartu(d.kartu);
+  if (d.l !== undefined) return lihatLawan(+d.l);
+  if (d.g !== undefined) return lihatKelompok(+d.g);
+  if (d.surat !== undefined) return lihatSurat(+d.surat);
+  switch (b.id) {
+    case 'selesai':
+      return kirim({ jenis: 'selesai' });
+    case 'bayar':
+      return kirim({ jenis: 'bayar', kartu: [...S.dipilih] });
+    case 'ambil':
+      return kirim({ jenis: 'pilih', properti: S.pilihProp, bank: S.pilihBank });
+    case 'bagikan': {
+      const ke: Record<string, number> = {};
+      document.querySelectorAll<HTMLSelectElement>('#lembar select[data-ke]').forEach((s) => (ke[s.dataset.ke!] = +s.value));
+      return S.simpan ? kirim({ jenis: 'bagi', simpan: S.simpan, ke }) : pesan('Pilih satu yang kamu simpan.');
+    }
+    case 'buang':
+      return kirim({ jenis: 'buang', kartu: [...S.dipilih] });
+    case 'hasil':
+      S.kunciWajib = '';
+      return aturLembarWajib();
+    case 'lihatMeja':
+      return tutup(true);
+  }
+}
+
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && S.sumber) tutup();
+});
+
+document.fonts?.ready.then(() => document.getElementById('lembar') && rapikanKartu(document.getElementById('lembar')!));

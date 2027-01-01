@@ -1,0 +1,148 @@
+/// <reference lib="dom" />
+// Jendela keputusan di meja: menjawab pertanyaan (Tidak!, membayar, memilih, membagikan, memberi),
+// membuang kartu, dan hasil akhir. Jendela ini wajib dijawab dan tidak bisa ditutup.
+
+import { kartu } from '../../aturan/kartu.js';
+import { INFO_WARNA } from '../../aturan/warna.js';
+import { esc, htmlKartu } from '../kartu.js';
+import { judulTanya, pilihanJawab } from '../pilihan.js';
+import { jumlah, namaPilihan, namaWarna, nilai, nilaiAset, setBeda } from './meja-html.js';
+import { buka, S, saya, tombol, tutup } from './meja-keadaan.js';
+
+export function aturLembarWajib(): void {
+  const v = S.v;
+  if (!v) return;
+  let kunci = '';
+  if (v.tanya) kunci = `t:${JSON.stringify(v.tanya)}:${v.aksi?.nomor ?? ''}:${v.aksi?.i ?? ''}:${v.aksi?.tidak ?? ''}`;
+  else if (v.fase === 'buang' && v.giliran === v.kursi && S.sah.length) kunci = `buang:${saya().tangan.length}`;
+  else if (v.fase === 'selesai' && !S.ruang) kunci = 'selesai';
+  // Tanpa langkah sah (kursi sedang dimainkan bot) tidak ada yang bisa dijawab.
+  if (kunci.startsWith('t:') && !S.sah.length) kunci = '';
+  if (!kunci) {
+    if (S.lembarWajib) tutup(true);
+    S.kunciWajib = '';
+    S.wajibTertimpa = false;
+    return;
+  }
+  if (kunci === S.kunciWajib) return;
+  S.kunciWajib = kunci;
+  S.dipilih = new Set();
+  S.pilihProp = S.pilihBank = S.simpan = null;
+  S.keBagi = {};
+  bukaUlangWajib();
+}
+
+/** Buka (lagi) jendela keputusan, dengan pilihan yang sudah dibuat. */
+export function bukaUlangWajib(): void {
+  if (!S.v || !S.kunciWajib) return;
+  if (S.kunciWajib === 'selesai') return lembarHasil();
+  if (S.kunciWajib.startsWith('buang')) return lembarBuang();
+  if (S.v.tanya) lembarTanya();
+}
+
+/** Judul jendela keputusan, dengan kartu yang sedang berjalan (kecuali saat membayar dan membagikan). */
+export function kepalaTanya(): string {
+  const v = S.v;
+  const t = v.tanya!;
+  let isi = `<h2>${esc(judulTanya(v))}</h2>`;
+  const kartuAksi = t.jenis === 'balasPK' ? v.pk?.kartu.at(-1) : t.jenis === 'terima' ? t.kartu : v.aksi?.kartu;
+  if (kartuAksi && t.jenis !== 'bayar' && t.jenis !== 'bagi') isi += `<div class="besar">${htmlKartu(kartuAksi)}</div>`;
+  return isi;
+}
+
+function lembarTanya(): void {
+  const t = S.v.tanya!;
+  const isi = kepalaTanya();
+  switch (t.jenis) {
+    case 'bayar':
+      return lembarBayar(isi);
+    case 'pilih':
+      return lembarPilih(isi);
+    case 'bagi':
+      return lembarBagi(isi);
+    case 'beri': {
+      const p = S.sah.flatMap((l) => (l.jenis === 'beri' ? [{ label: `Berikan ${kartu(l.kartu).nama} (${nilai(l.kartu)} Keping)`, langkah: l, utama: true }] : []));
+      return buka(isi + tombol(p), true);
+    }
+    default:
+      return buka(isi + tombol(pilihanJawab(S.v, S.sah)), true);
+  }
+}
+
+export function lembarBayar(judul: string): void {
+  const v = S.v;
+  const tagihan = v.aksi?.tagihan[String(v.kursi)] ?? 0;
+  const daftarBayar = S.sah.flatMap((l) => (l.jenis === 'bayar' ? [l.kartu] : []));
+  const aset = daftarBayar.reduce((a, b) => (b.length > a.length ? b : a), [] as string[]);
+  if (!S.dipilih.size && daftarBayar[0]) S.dipilih = new Set(daftarBayar[0]);
+  const tidak = pilihanJawab(v, S.sah).filter((p) => p.langkah.jenis === 'tidak');
+  const total = [...S.dipilih].reduce((a, id) => a + nilaiAset(id), 0);
+  const letak = (id: string) => (saya().bank.includes(id) ? 'bank' : 'meja');
+  // Dasar sewa: kelompok penagih, supaya jelas dari mana tagihannya.
+  const x = v.aksi;
+  const dasar = x?.jenis === 'sewa' ? v.pemain[x.pelaku]?.meja.find((g) => g.id === x.kelompok) : undefined;
+  const ketDasar = dasar
+    ? `<p class="sub">Dasar sewa: ${esc(namaWarna(dasar.warna))} milik ${esc(v.pemain[x!.pelaku].nama)}, ${dasar.kartu.length} dari ${INFO_WARNA[dasar.warna].ukuranSet} kartu${dasar.renovasi ? ', dengan Renovasi' : ''}${x!.ganda ? ', sewa ganda' : ''}.</p>`
+    : '';
+  const isi = ketDasar + (aset.length
+    ? `<p class="sub">Pilih yang kamu bayarkan. Tidak ada kembalian. Kartu di tangan tidak bisa dipakai.</p>` +
+      aset
+        .sort((a, b) => letak(a).localeCompare(letak(b)) || nilaiAset(b) - nilaiAset(a))
+        .map((id) => `<button class="cek" data-aset="${esc(id)}" aria-pressed="${S.dipilih.has(id)}">${namaPilihan(v, v.kursi, id)}<span>${letak(id) === 'bank' ? 'Bank' : 'Meja'}, ${nilaiAset(id)} Keping</span></button>`)
+        .join('') +
+      `<p class="jumlah">Dipilih ${total} dari ${tagihan} Keping</p>` +
+      (total < tagihan ? '<p class="sub">Kurang dari tagihan hanya boleh kalau semua hartamu diserahkan; sisanya menjadi Surat Utang.</p>' : '')
+    : '<p>Kamu tidak punya apa-apa untuk membayar. Kekurangannya menjadi satu Surat Utang.</p>');
+  buka(judul + isi + `<button class="t p" id="bayar">Bayar</button>` + tombol(tidak), true);
+}
+
+export function lembarPilih(judul: string): void {
+  const v = S.v;
+  const pasang = S.sah.flatMap((l) => (l.jenis === 'pilih' ? [l] : []));
+  const prop = [...new Set(pasang.map((l) => l.properti).filter((x): x is string => !!x))];
+  const bank = [...new Set(pasang.map((l) => l.bank).filter((x): x is string => !!x))];
+  const lawan = v.aksi ? v.aksi.sasaran[v.aksi.i] : v.kursi;
+  const baris = (ids: string[], jenis: string, kini: string | null) =>
+    ids.map((id) => `<button class="cek" data-${jenis}="${esc(id)}" aria-pressed="${kini === id}">${namaPilihan(v, lawan, id)}<span>${nilai(id)} Keping</span></button>`).join('');
+  let isi = judul;
+  if (prop.length) isi += `<h2>Properti</h2>${baris(prop, 'prop', S.pilihProp)}`;
+  if (bank.length) isi += `<h2>Bank</h2>${baris(bank, 'bank', S.pilihBank)}`;
+  if (!prop.length && !bank.length) isi += '<p>Tidak ada yang bisa diambil.</p>';
+  buka(isi + '<button class="t p" id="ambil">Ambil</button>', true);
+}
+
+export function lembarBagi(judul: string): void {
+  const v = S.v;
+  const pasang = S.sah.flatMap((l) => (l.jenis === 'bagi' ? [l] : []));
+  const isiKartu = [...new Set(pasang.map((l) => l.simpan))];
+  const lain = v.pemain.map((_, i) => i).filter((i) => i !== v.kursi);
+  if (!S.simpan) S.simpan = isiKartu[0] ?? null;
+  let isi = judul + '<p class="sub">Pilih satu yang kamu simpan. Untuk kartu lainnya, pilih siapa yang menerima.</p>';
+  for (const id of isiKartu) {
+    const simpanIni = id === S.simpan;
+    isi += `<div class="baris"><button class="cek" style="flex:1" data-simpan="${esc(id)}" aria-pressed="${simpanIni}">${namaPilihan(v, v.kursi, id)}<span>${simpanIni ? 'Disimpan' : `${nilai(id)} Keping`}</span></button>` +
+      (simpanIni ? '' : `<select data-ke="${esc(id)}" aria-label="Penerima ${esc(kartu(id).nama)}">${lain.map((i) => `<option value="${i}"${S.keBagi[id] === i ? ' selected' : ''}>${esc(v.pemain[i].nama)}</option>`).join('')}</select>`) +
+      '</div>';
+  }
+  buka(isi + '<button class="t p" id="bagikan">Bagikan</button>', true);
+}
+
+export function lembarBuang(): void {
+  const tangan = saya().tangan;
+  const n = tangan.length - 7;
+  buka(`<h2>Buang ${n} kartu</h2><p class="sub">Tanganmu ${tangan.length} kartu. Sisakan 7.</p>` +
+    `<div class="deret">${tangan.map((id) => htmlKartu(id, { kelas: S.dipilih.has(id) ? 'pilih' : '' }).replace('data-kartu=', 'data-buang=')).join('')}</div>` +
+    `<button class="t p" id="buang" ${S.dipilih.size === n ? '' : 'disabled'}>Buang ${S.dipilih.size} dari ${n}</button>`, true);
+}
+
+/** Hasil akhir di meja. Permainan dari server memakai layar pemenang (web/pemenang.ts). */
+export function lembarHasil(): void {
+  const v = S.v;
+  const urut = v.pemain
+    .map((p, i) => ({ p, i, set: setBeda(p.meja), bank: jumlah(p.bank) }))
+    .sort((a, b) => b.set - a.set || b.bank - a.bank);
+  const judul = v.pemenang === null ? 'Permainan selesai' : v.pemenang === v.kursi ? 'Kamu menang!' : `${esc(v.pemain[v.pemenang].nama)} menang`;
+  buka(`<h2>${judul}</h2>` +
+    urut.map((x) => `<div class="baris"><span><b>${esc(x.p.nama)}</b></span><span>${x.set} set, bank ${x.bank}</span></div>`).join('') +
+    '<button class="t" id="lihatMeja">Lihat meja</button>', true);
+}

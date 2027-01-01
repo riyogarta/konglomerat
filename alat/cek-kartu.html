@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cek kartu</title>
+</head>
+<body style="overflow:auto">
+<div id="app" style="height:auto;overflow:visible"></div>
+<script type="module">
+// Alat periksa (alat/cek-tampilan.mjs): semua muka kartu dalam ukuran besar, di tangan, dan di lembar.
+import '@fontsource/baloo-2/latin-700.css';
+import '@fontsource/baloo-2/latin-800.css';
+import '@fontsource/nunito-sans/latin-600.css';
+import '@fontsource/nunito-sans/latin-700.css';
+import '@fontsource/nunito-sans/latin-800.css';
+import '/src/tampilan/web/gaya.css';
+import { idDek } from '/src/aturan/kartu.ts';
+import { htmlKartu } from '/src/tampilan/kartu.ts';
+import { rapikanKartu } from '/src/tampilan/web/rapikan.ts';
+const ids = [...new Set(idDek(true))];
+const app = document.getElementById('app');
+app.innerHTML =
+  `<div id="besar">${ids.map((id) => `<div class="besar">${htmlKartu(id)}</div>`).join('')}</div>` +
+  `<div id="tangan"><div id="kartu" style="flex-wrap:wrap">${ids.map((id) => htmlKartu(id)).join('')}</div></div>` +
+  `<div id="lembar" style="width:360px"><div class="deret">${ids.map((id) => htmlKartu(id)).join('')}</div></div>`;
+await document.fonts.ready;
+rapikanKartu(app);
+window.hasilCek = (() => {
+  const salah = [];
+  for (const kotak of ['besar', 'kartu', 'lembar']) {
+    document.querySelectorAll(`#${kotak} .k`).forEach((c) => {
+      const isi = c.querySelector(':scope > div > p, :scope > div > .s');
+      if (!isi || isi.classList.contains('lbh')) return;
+      const k = c.getBoundingClientRect();
+      const r = isi.getBoundingClientRect();
+      const potong = r.bottom > k.bottom + 0.5 || isi.scrollHeight > isi.clientHeight + 1;
+      if (potong) salah.push(`${kotak}: ${c.dataset.kartu}`);
+    });
+  }
+  const disembunyikan = [...document.querySelectorAll('#kartu .lbh, #lembar .lbh')].map((e) => e.closest('.k').dataset.kartu);
+  const besarSembunyi = document.querySelectorAll('#besar .lbh').length;
+  return { salah, disembunyikan, besarSembunyi, jumlah: ids.length };
+})();
+</script>
+</body>
+</html>

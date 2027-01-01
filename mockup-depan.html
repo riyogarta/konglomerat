@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mock-up halaman depan Konglomerat</title>
+<meta name="claude:search" content="Mock-up layar HP halaman depan gim kartu Konglomerat: panorama kota senja dengan tiga kartu, kolom nama pemain, tombol Buat ruang, dan kolom kode untuk bergabung ke ruang teman. Game home screen, start screen, join room mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#072f35;color:#f3fbfa;font:600 16px/1.35 "Nunito Sans",system-ui,sans-serif}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+#app{position:relative;min-height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;overflow:hidden;background-color:#0d5059;background-image:radial-gradient(ellipse 9px 15px at 18px 18px,#ffffff0d 98%,#0000),radial-gradient(ellipse 15px 9px at 40px 40px,#ffffff0d 98%,#0000);background-size:44px 44px}
+header{position:relative;flex:1 0 288px;background:#f7b27a;color:#2b1200;overflow:hidden}
+header>svg{position:absolute;inset:0;width:100%;height:100%}
+h1{position:relative;margin:0;padding:18px 12px 0;text-align:center;font:800 50px/1 "Baloo 2",system-ui,sans-serif}
+header p{position:relative;margin:2px 0 0;text-align:center;font-weight:700}
+#kipas{position:absolute;left:50%;bottom:14px;width:0}
+.c{position:absolute;bottom:0;left:-56px;width:112px;height:158px;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 5px 0 #0003;transform-origin:50% 130%;display:flex;flex-direction:column;color:var(--k)}
+.c:nth-child(1){transform:rotate(-21deg)}.c:nth-child(2){transform:rotate(21deg)}.c:nth-child(3){transform:translateY(-12px)}
+.c svg{flex:1;height:0;width:100%;display:block}
+.c b{background:var(--c);padding:6px 9px 7px;font:700 16px/1.05 "Baloo 2",sans-serif}.c small{display:block;font:600 13px/1.1 "Nunito Sans",sans-serif}
+main{position:relative;padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;background:#0d5059;border-top:5px solid #083d45}
+label{display:block;margin-bottom:5px;font-size:15px}
+input{width:100%;height:52px;border-radius:13px;border:2px solid #ffffff55;background:#07333a;padding:0 14px;font-size:18px;font-weight:700}
+input::placeholder{color:#9fc4c4;font-weight:600}
+.t{min-height:52px;border-radius:13px;background:#ffffff1f;font-weight:800;padding:0 16px;white-space:nowrap;flex:none}
+.p{background:#ffb45e;color:#3b1d00}
+#buat{width:100%;min-height:58px;font-size:20px}
+.g{display:flex;gap:8px}.g input{text-transform:uppercase;letter-spacing:.16em;font:800 24px "Baloo 2",sans-serif}
+.g input::placeholder{letter-spacing:.04em;font:600 16px "Nunito Sans",sans-serif;text-transform:none}
+#balik{display:flex;align-items:center;gap:10px;background:#fdf3dd;color:#3a2a18;border-radius:13px;padding:9px 9px 9px 14px;font-size:15px;line-height:1.25}
+#balik span{flex:1}#balik .t{min-height:44px}
+#salah{margin:0;color:#ffc9a3;font-size:15px}
+#salah:empty{display:none}
+.b{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:#cdeae8}.b .t{min-height:44px;font-size:15px;color:#f3fbfa}
+#pesan{position:absolute;left:14px;right:14px;top:14px;background:#fff;color:#1d2a2c;padding:12px 14px;border-radius:12px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s}
+#pesan.y{opacity:1}
+@media(prefers-reduced-motion:reduce){#pesan{transition:none}}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+<svg viewBox="0 0 400 330" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="400" height="330" fill="#f7b27a"/><circle cx="200" cy="176" r="86" fill="#ffe2b0"/>
+<path d="M0 262l70-62 44 34 58-66 28 26 34-24 80 70 86-34v124H0z" fill="#e58d62"/>
+<path d="M172 168l28 26-10 3-12-9-14 8-12-3z" fill="#ffe2b0"/>
+<path transform="translate(64 66)" d="M216 34l34-8q8-1 8 3t-8 5l-12 3-14 14-5 1 7-13-12 3-5 6-4 1 3-10z" fill="#fff"/>
+<g fill="#b8553f"><path d="M296 330V188h30v142zM330 330V150h30v180zM364 330V206h36v124z"/><path d="M330 150l15-28 15 28z"/></g>
+<g fill="#ffe2b0"><path d="M303 200h6v9h-6zM314 200h6v9h-6zM303 218h6v9h-6zM336 164h7v10h-7zM348 164h7v10h-7zM336 184h7v10h-7zM348 204h7v10h-7zM373 220h7v9h-7zM386 220h7v9h-7z"/></g>
+<g fill="#8e3a34"><path d="M22 330V196h38v134z"/><path d="M13 196q28-9 56 0l-9-17H22z"/><path d="M26 179q15-30 30 0z"/><path d="M39 150h4v14h-4z"/></g><circle cx="41" cy="216" r="13" fill="#ffe2b0"/><path d="M41 208v8l6 4" stroke="#8e3a34" stroke-width="2.8" fill="none"/>
+<path d="M0 292q50-14 100 0t100 0 100 0 100 0v38H0z" fill="#5e8246"/>
+</svg>
+<h1>Konglomerat</h1><p>Rebut aset, jadilah penguasa.</p>
+<div id="kipas" aria-hidden="true">
+<div class="c" style="--c:#8fd6f2;--k:#0b2c3a"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#c9ecfa"/><circle cx="74" cy="26" r="12" fill="#ffd982"/><path d="M0 56h100v44H0z" fill="#3d9cc9"/><path d="M0 80q25-12 50 0t50-2v22H0z" fill="#f5dfae"/><path d="M26 86q-4-26 4-46" stroke="#8a5a34" stroke-width="5" fill="none"/><path d="M30 40q-18-10-26 6 16-8 26-6zM30 40q18-13 28 3-17-6-28-3zM30 40q-5-18-18-15 13 4 18 15zM30 40q6-17 19-13-14 3-19 13z" fill="#2f9950"/></svg><b>Pantai Losari<small>Makassar</small></b></div>
+<div class="c" style="--c:#6b2f8f;--k:#fff"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#6b2f8f"/><g transform="translate(-7 12) scale(1.14)"><path d="M37 33V23a13 13 0 0 1 26 0V33" stroke="#e23b3b" stroke-width="10.500" fill="none"/><path d="M33.800 23a16.200 16.200 0 0 1 8-13.500" stroke="#ff8d86" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M31.750 27h10.500v7.500h-10.500zM57.750 27h10.500v7.500h-10.500z" fill="#e8eef0"/><path d="M24 33l4 3M76 33l-4 3M50 25v6M44 36l1 3M56 36l-1 3" stroke="#ffd9a8" stroke-width="1.800" stroke-linecap="round" fill="none"/><g transform="translate(27 48) rotate(24)"><rect x="-8.500" y="-11" width="17" height="22" rx="2.600" fill="#fff"/><rect x="-6.800" y="-9.300" width="13.600" height="18.600" rx="1.500" fill="#f6cf3a"/><path d="M-5 0L0-5 5 0v5.500H-5z" fill="#fff"/></g><g transform="translate(73 48) rotate(-24)"><rect x="-8.500" y="-11" width="17" height="22" rx="2.600" fill="#fff"/><rect x="-6.800" y="-9.300" width="13.600" height="18.600" rx="1.500" fill="#f6cf3a"/><path d="M-5 0L0-5 5 0v5.500H-5z" fill="#fff"/></g><g transform="translate(50 48) rotate(0)"><rect x="-8.500" y="-11" width="17" height="22" rx="2.600" fill="#fff"/><rect x="-6.800" y="-9.300" width="13.600" height="18.600" rx="1.500" fill="#f6cf3a"/><path d="M-5 0L0-5 5 0v5.500H-5z" fill="#fff"/></g></g></svg><b>Akuisisi Warna</b></div>
+<div class="c" style="--c:#d5352f;--k:#fff"><svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice"><rect width="100" height="100" fill="#ffd3a1"/><circle cx="76" cy="24" r="11" fill="#fff3cf"/><path d="M0 62h100v38H0z" fill="#8fae5d"/><path d="M8 76V46l8-6 8 6v6h52v-6l8-6 8 6v30z" fill="#a8432f"/><path d="M24 76V52h52v24z" fill="#c65a3f"/><path d="M34 52l16-20 16 20z" fill="#5c2b22"/><path d="M43 76V63a7 7 0 0 1 14 0v13z" fill="#40201a"/><path d="M0 80q25-7 50 0t50 0v20H0z" fill="#5e8246"/></svg><b>Benteng Rotterdam<small>Makassar</small></b></div>
+</div>
+</header>
+<main>
+<div id="balik"><span>Kursimu di ruang <b>BT4X</b> masih ada, sekarang dimainkan bot.</span><button class="t p" id="kembali">Kembali</button></div>
+<div><label for="nama">Namamu</label><input id="nama" maxlength="12" autocomplete="nickname" placeholder="Misalnya Riyo"></div>
+<button class="t p" id="buat">Buat ruang</button>
+<form id="form"><label for="kode">Atau masuk ke ruang teman</label><div class="g"><input id="kode" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 huruf"><button class="t">Gabung</button></div></form>
+<p id="salah" role="alert"></p>
+<div class="b"><button class="t" id="aturan">Aturan Main</button><span>Contoh: coba kode KM7T, atau BT9Z yang sudah mulai.</span></div>
+</main>
+<div id="pesan" role="status"></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);let jam;
+const pesan=t=>{$('pesan').textContent=t;$('pesan').classList.add('y');clearTimeout(jam);jam=setTimeout(()=>$('pesan').classList.remove('y'),2800)};
+const salah=(t,f)=>{$('salah').textContent=t;f?.focus()};
+const nama=()=>{const n=$('nama').value.trim();if(!n)salah('Isi namamu dulu, supaya temanmu tahu itu kamu.',$('nama'));return n};
+try{$('nama').value=localStorage.getItem('nama')||''}catch{}
+$('nama').oninput=()=>{salah('');try{localStorage.setItem('nama',$('nama').value)}catch{}};
+$('kode').oninput=()=>{$('kode').value=$('kode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');salah('')};
+$('buat').onclick=()=>{salah('');const n=nama();if(n)pesan(`Ruang dibuat. ${n} masuk ke ruang tunggu.`)};
+$('form').onsubmit=e=>{e.preventDefault();salah('');const n=nama();if(!n)return;const k=$('kode').value;
+if(k.length<4)salah('Kodenya 4 huruf atau angka.',$('kode'));
+else if(k=='KM7T')pesan(`${n} masuk ke ruang tunggu KM7T.`);
+else if(k=='BT9Z')salah('Permainan di ruang BT9Z sudah mulai. Tunggu sampai rondenya selesai.');
+else salah(`Ruang ${k} tidak ditemukan. Cek lagi kodenya.`,$('kode'))};
+$('kembali').onclick=()=>{pesan('Kursimu diambil lagi setelah giliran bot selesai.');$('balik').remove()};
+$('aturan').onclick=()=>pesan('Di sini terbuka halaman Aturan Main.');
+}
+</script>
+</body>
+</html>

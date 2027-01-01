@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mock-up ruang tunggu Konglomerat</title>
+<meta name="claude:search" content="Mock-up layar HP ruang tunggu gim kartu Konglomerat: kode ruang, daftar kursi berisi manusia atau bot, opsi permainan, dan tombol mulai. Pemakai mengatur jumlah kursi, mengisi bot, dan mengubah opsi. Meja biru kehijauan bermotif kawung dengan tombol jingga. Game lobby, waiting room mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#072f35;color:#f3fbfa;font:600 15px/1.35 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+h1,h2,b.n,#kode{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+#app{position:relative;height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;overflow:hidden;background-color:#0d5059;background-image:radial-gradient(ellipse 9px 15px at 18px 18px,#ffffff0d 98%,#0000),radial-gradient(ellipse 15px 9px at 40px 40px,#ffffff0d 98%,#0000);background-size:44px 44px}
+#isi{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:16px;padding-bottom:16px}
+header{position:relative;background:#f7b27a;color:#2b1200;flex:none}
+header svg{display:block;width:100%;height:172px}
+header h1{position:absolute;left:16px;top:14px;font-size:38px;font-weight:800}
+.t{min-height:44px;padding:0 14px;border-radius:12px;background:#ffffff1f;font-weight:800;white-space:nowrap}
+.p{background:#ffb45e;color:#3b1d00}
+section{padding:0 14px}
+#undang{display:flex;align-items:center;gap:12px;background:#fdf3dd;color:#3a2a18;margin:-34px 14px 0;padding:10px 12px 10px 16px;border-radius:14px;position:relative;box-shadow:0 4px 0 #0003}
+#undang div{flex:1}#undang small{font-size:14px}
+#kode{display:block;font-size:38px;font-weight:800;letter-spacing:.08em}
+.r{display:flex;align-items:center;justify-content:space-between;gap:10px}
+h2{font-size:20px}
+.step{display:flex;align-items:center;gap:4px}.step button{width:44px;height:44px;border-radius:12px;background:#ffffff1f;font-size:24px;line-height:1}.step b{width:30px;text-align:center;font-size:20px}
+button:disabled{opacity:.38;cursor:default}
+ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+li{display:flex;align-items:center;gap:11px;background:#0f5b65;border-radius:13px;padding:7px 8px 7px 10px;min-height:58px}
+li.b{background:#5b3f7d}li.b small{color:#e6d8f7}
+li.k{background:none;border:2px dashed #ffffff55}
+.a{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center}
+.a svg{width:26px;height:26px}
+li div{flex:1}li b.n{display:block;font-size:18px}li small{font-size:14px;color:#cdeae8}
+.op{background:#0f5b65;border-radius:13px;padding:11px 12px;margin-top:8px;display:flex;gap:12px;align-items:center}
+.op div{flex:1}.op b{display:block;font-size:16px}.op small{font-size:14px;color:#cdeae8;display:block}
+.sw{flex:none;width:58px;height:34px;border-radius:99px;background:#07333a;position:relative}.sw::after{content:"";position:absolute;left:4px;top:4px;width:26px;height:26px;border-radius:50%;background:#cdeae8;transition:left .15s}
+.sw[aria-checked=true]{background:#ffb45e}.sw[aria-checked=true]::after{left:28px;background:#3b1d00}
+.ya{color:#8fe3a8;font-weight:800}
+#waktu{flex:none}#waktu b{width:44px}
+#aktif{margin:0 14px;background:#fdf3dd;color:#3a2a18;border-radius:13px;padding:11px 14px;border-left:8px solid #c4502c}#aktif[hidden],#salin[hidden]{display:none}#aktif b{display:block;font:800 18px/1.15 "Baloo 2",system-ui,sans-serif}#aktif small{font-size:14px;display:block;margin-top:2px}
+.sw:disabled{opacity:.75}
+footer{background:#083d45;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+
+footer div{display:flex;gap:8px}footer div .t{flex:1;font-size:14px;padding:0 6px;font-weight:700}
+footer #utama .t{min-height:54px;font-size:15px;flex:none;padding:0 14px}footer #utama .p{flex:1;font-size:18px;font-weight:800;padding:0 8px}footer .p:disabled{opacity:1;background:#1c5f68;color:#cdeae8}
+footer small{font-size:13px;color:#cdeae8;text-align:center}
+#pesan{position:absolute;left:14px;right:14px;bottom:158px;background:#fff;color:#1d2a2c;padding:12px 14px;border-radius:12px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s}
+#pesan.b{opacity:1}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="isi">
+<header>
+<svg viewBox="0 0 400 172" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="400" height="172" fill="#f7b27a"/><circle cx="268" cy="96" r="34" fill="#ffe2b0"/>
+<path d="M0 134l62-46 40 28 48-52 26 20 30-18 70 68z" fill="#e58d62"/><path d="M150 64l13 10 13-10-4 14h-18z" fill="#ffe2b0"/>
+<g fill="#b8553f"><path d="M300 172V92h24v80zM328 172V70h26v102zM358 172v-64h28v64z"/><path d="M328 70l13-20 13 20z"/></g>
+<g fill="#ffe2b0"><path d="M305 100h5v7h-5zM314 100h5v7h-5zM305 114h5v7h-5zM333 80h6v8h-6zM343 80h6v8h-6zM333 96h6v8h-6zM343 96h6v8h-6zM364 116h6v8h-6zM374 116h6v8h-6z"/></g>
+<g fill="#8e3a34"><path d="M40 172V96h30v76z"/><path d="M34 96q21-6 42 0l-6-12H40z"/><path d="M44 84q11-22 22 0z"/><path d="M55 66v-10" stroke="#8e3a34" stroke-width="3"/></g><circle cx="55" cy="110" r="10" fill="#ffe2b0"/><path d="M55 104v6l5 3" stroke="#8e3a34" stroke-width="2.4" fill="none"/>
+<g stroke="#8e3a34" fill="none"><path d="M96 146h180" stroke-width="7"/><path d="M130 146V98h12v48M230 146V98h12v48" stroke-width="6"/><path d="M96 144q22-10 40-44 50 62 100 0 18 34 40 44" stroke-width="3"/><path d="M160 122v22M186 130v14M212 122v22" stroke-width="2"/></g>
+<path d="M0 154q50-10 100 0t100 0 100 0 100 0v18H0z" fill="#0d5059"/>
+<path transform="translate(70 26)" d="M216 34l34-8q8-1 8 3t-8 5l-12 3-14 14-5 1 7-13-12 3-5 6-4 1 3-10z" fill="#fff"/>
+</svg>
+<h1>Konglomerat</h1>
+</header>
+<div id="undang"><div><small>Kode ruang</small><b id="kode">KM7T</b></div><button class="t p" id="salin">Salin kode</button></div>
+<div id="aktif" hidden><b>Kartu Tambahan aktif</b><small>Dek menjadi 125 kartu, termasuk Operasi Tangkap Tangan dan Inflasi.</small></div>
+<section><div class="r"><h2>Kursi pemain</h2><div class="step" id="step"></div></div><ul id="kursi"></ul></section>
+<section><h2>Opsi permainan</h2>
+<div class="op"><div><b id="lt">Kartu Tambahan</b><small>10 kartu ikut dikocok: Masuk Penjara, Operasi Tangkap Tangan, Ulang Tahun, Peninjauan Kembali, dan Inflasi.</small></div><button class="sw" id="tambah" role="switch" aria-checked="false" aria-labelledby="lt"></button></div>
+<div class="op"><div><b id="lw">Bebas Ganti Warna</b><small>Warna Properti Bebas dan Dwiwarna boleh diubah di giliran sendiri.</small></div><button class="sw" id="warna" role="switch" aria-checked="false" aria-labelledby="lw"></button></div>
+<div class="op"><div><b>Batas Waktu</b><small>Detik per giliran. 0 berarti tanpa batas.</small></div><div class="step" id="waktu"></div></div>
+</section>
+</div>
+<footer><div id="utama"><button class="t" id="aturan">Aturan Main</button><button class="p t" id="mulai"></button></div><div><button class="t" id="masuk">Coba: teman masuk</button><button class="t" id="peran"></button></div><small>Dua tombol di atas hanya untuk mencoba contoh ini.</small></footer>
+<div id="pesan" role="status"></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),C=['#ffb45e','#ff7f6b','#6fd08c','#f2d25c','#9fb4ff'];
+const teman=['Rani','Dimas','Wulan','Bagas'],bot=['Lari Pagi', 'Warung Bufet', 'Jensen Uang', 'Jeff Besok', 'Li Kasbon', 'Amancio Warteg', 'Elon Mesem', 'Bill Getuk', 'Jek Emak', 'Stip Balsem', 'Carlos Selimut', 'Mark Sugihberg'];
+let K=[{t:'m',n:'Kamu'},{t:'m',n:'Rani'},{t:'k'},{t:'b',n:bot[Math.random()*bot.length|0]}],tuan=true,waktu=0,jam;
+const orang='<svg viewBox="0 0 24 24" fill="#1d2a2c"><circle cx="12" cy="8" r="4.6"/><path d="M3.5 21q0-7.5 8.5-7.5t8.5 7.5z"/></svg>',
+robot='<svg viewBox="0 0 24 24" fill="#1d2a2c"><path d="M11 2h2v4h-2z"/><rect x="4" y="6" width="16" height="13" rx="4"/><circle cx="9" cy="12" r="1.9" fill="#fff"/><circle cx="15" cy="12" r="1.9" fill="#fff"/><path d="M9 15.5h6v1.4H9z" fill="#fff"/></svg>';
+const pesan=t=>{$('pesan').textContent=t;$('pesan').classList.add('b');clearTimeout(jam);jam=setTimeout(()=>$('pesan').classList.remove('b'),2800)};
+const acak=()=>{const s=bot.filter(n=>!K.some(k=>k.n==n));return s[Math.random()*s.length|0]};
+const baru=a=>a.find(n=>!K.some(k=>k.n==n));
+const ulang=t=>{const ada=K.some((k,i)=>i&&k.r);K.forEach(k=>k.r=0);gambar();pesan(t+(ada?' Pemain lain perlu menekan siap lagi.':' Semua pemain diberi tahu.'))};
+const gambar=()=>{
+const kosong=K.filter(k=>k.t=='k').length,tunda=K.filter((k,i)=>k.t=='m'&&i&&!k.r).length,aku=K.find(k=>k.n=='Rani');
+$('step').innerHTML=tuan?`<button data-s="-1" aria-label="Kurangi kursi" ${K.length<3||K.at(-1).t=='m'?'disabled':''}>−</button><b>${K.length}</b><button data-s="1" aria-label="Tambah kursi" ${K.length>4?'disabled':''}>+</button>`:`<b>${K.length}</b>`;
+$('kursi').innerHTML=K.map((k,i)=>{
+const nm=k.n=='Kamu'?(tuan?'Kamu':'Riyo'):k.n=='Rani'&&!tuan?'Kamu':k.n;
+if(k.t=='k')return `<li class="k"><div><b class="n">Kursi kosong</b><small>Menunggu teman bergabung</small></div>${tuan?`<button class="t" data-b="${i}">Isi bot</button>`:''}</li>`;
+return `<li class="${k.t}"><span class="a" style="--c:${C[i]}">${k.t=='b'?robot:orang}</span><div><b class="n">${nm}</b><small>${i==0?'Pembuat ruang':k.t=='b'?'Dimainkan komputer':k.r?'<span class="ya">✓ Siap bermain</span>':'Belum siap'}</small></div>${k.t=='b'&&tuan?`<button class="t" data-x="${i}">Kosongkan</button>`:''}</li>`}).join('');
+$('mulai').disabled=tuan&&(kosong>0||tunda>0);
+$('mulai').textContent=!tuan?(aku.r?'Batalkan siap':'Siap Bermain'):kosong?`Masih ${kosong} kursi kosong`:tunda?`${tunda} pemain belum siap`:'Mulai permainan';
+$('peran').textContent=tuan?'Lihat sebagai teman':'Lihat sebagai pembuat';
+$('salin').hidden=!tuan;$('masuk').textContent=kosong||!tunda?'Coba: teman masuk':'Coba: teman siap';$('masuk').disabled=!kosong&&!tunda;$('warna').disabled=$('tambah').disabled=!tuan;$('waktu').innerHTML=tuan?`<button data-w="-1" aria-label="Kurangi batas waktu" ${waktu?'':'disabled'}>−</button><b aria-live="polite">${waktu}</b><button data-w="1" aria-label="Tambah batas waktu">+</button>`:`<b>${waktu}</b>`};
+$('app').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.s){d.s>0?K.push({t:'k'}):K.pop();gambar()}
+else if(d.w){waktu=d.w>0?(waktu?waktu+60:180):(waktu>180?waktu-60:0);ulang('Batas Waktu berubah.');$('waktu').querySelector(`[data-w="${waktu?d.w:1}"]`).focus()}
+else if(d.b){K[d.b]={t:'b',n:acak()};gambar()}
+else if(d.x){K[d.x]={t:'k'};gambar()}
+else if(b.id=='masuk'&&!K.some(k=>k.t=='k')){const k=K.find((k,i)=>k.t=='m'&&i&&!k.r);k.r=1;gambar();pesan((k.n=='Rani'&&!tuan?'Kamu':k.n)+' siap bermain.')}
+else if(b.id=='mulai'&&!tuan){const k=K.find(k=>k.n=='Rani');k.r=!k.r;gambar();pesan(k.r?'Kamu siap. Menunggu pembuat ruang memulai.':'Status siapmu dibatalkan.')}
+else if(b.id=='masuk'){const i=K.findIndex(k=>k.t=='k');K[i]={t:'m',n:baru(teman)};gambar();pesan(K[i].n+' bergabung.')}
+else if(b.id=='peran'){tuan=!tuan;gambar();$('isi').scrollTop=0}
+else if(b.id=='warna'){b.setAttribute('aria-checked',b.getAttribute('aria-checked')!='true');ulang('Opsi berubah.')}
+else if(b.id=='tambah'){const y=b.getAttribute('aria-checked')!='true';b.setAttribute('aria-checked',y);$('aktif').hidden=!y;ulang(y?'Kartu Tambahan aktif.':'Kartu Tambahan dimatikan.')}
+else if(b.id=='salin')(navigator.clipboard?.writeText($('kode').textContent)??Promise.reject()).then(()=>pesan('Kode disalin. Kirim ke temanmu.'),()=>pesan('Kodenya '+$('kode').textContent+'. Salin manual ya.'));
+else if(b.id=='aturan')pesan('Di sini terbuka halaman Aturan Main.');
+else if(b.id=='mulai')pesan('Permainan dimulai. Pemain pertama diacak.')});
+gambar();
+}
+</script>
+</body>
+</html>

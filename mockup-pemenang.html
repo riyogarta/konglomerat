@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mock-up layar pemenang Konglomerat</title>
+<meta name="claude:search" content="Mock-up layar HP saat permainan kartu Konglomerat selesai: nama pemenang di atas panorama kota dengan guntingan kertas, tiga set lengkap yang membuatnya menang, hasil akhir semua pemain, dan tombol Ronde Baru. Bisa dilihat dari sisi menang atau kalah. Game over, victory screen mockup.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color-scheme:dark;background:#072f35;color:#f3fbfa;font:600 15px/1.35 "Nunito Sans",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #ffd9a8;outline-offset:2px}
+h1,h2,b.n{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;margin:0}
+#app{position:relative;height:100%;max-width:460px;margin:auto;display:flex;flex-direction:column;overflow:hidden;background-color:#0d5059;background-image:radial-gradient(ellipse 9px 15px at 18px 18px,#ffffff0d 98%,#0000),radial-gradient(ellipse 15px 9px at 40px 40px,#ffffff0d 98%,#0000);background-size:44px 44px}
+#isi{flex:1;overflow-y:auto;padding-bottom:16px}
+header{position:relative;background:#f7b27a;color:#2b1200;text-align:center}
+header svg{display:block;width:100%;height:264px}
+#judul{position:absolute;left:12px;right:12px;top:16px}
+#judul h1{font-size:44px;font-weight:800}
+#judul p{margin:4px 0 0;font-size:16px;font-weight:700}
+#sets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-92px 12px 0;position:relative}
+.s{background:#fff;color:#1d2a2c;border-radius:13px;overflow:hidden;box-shadow:0 4px 0 #0003;outline:3px solid #ffb45e}
+.s:nth-child(1){transform:rotate(-3deg) translateY(6px)}.s:nth-child(3){transform:rotate(3deg) translateY(6px)}
+.s svg{display:block;width:100%;height:74px}
+.s b{display:block;background:var(--c);color:var(--k);padding:5px 8px 4px;font:700 17px/1.1 "Baloo 2",sans-serif}
+.s span{display:block;padding:6px 8px 9px;font-size:13px;line-height:1.3}
+section{padding:26px 14px 0}
+h2{font-size:20px}
+ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+li{display:flex;align-items:center;gap:11px;background:#0f5b65;border-radius:13px;padding:8px 12px 8px 10px;min-height:56px}
+li.j{background:#ffb45e;color:#3b1d00}
+.a{flex:none;width:38px;height:38px;border-radius:50%;background:var(--c);display:grid;place-items:center}.a svg{width:24px;height:24px}li.j .a{background:#fff}
+li div{flex:1}li b.n{font-size:18px;display:block}li small{font-size:14px;opacity:.9}
+.d{display:flex;gap:4px}.d u{width:17px;height:23px;border-radius:4px;border:2px solid #ffffff70}.d u.f{background:#ffb45e;border-color:#ffb45e}li.j .d u{background:#3b1d00;border-color:#3b1d00}
+footer{background:#083d45;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+#info{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#info span{text-align:center;font-size:13px;line-height:1.2;padding:6px 4px;border-radius:10px;border:2px dashed #ffffff55;color:#cdeae8}#info .y{background:#2f9950;border:2px solid #2f9950;color:#fff;font-weight:800}
+.t{min-height:44px;border-radius:12px;background:#ffffff1f;font-weight:800;padding:0 10px}
+.p{background:#ffb45e;color:#3b1d00}
+footer div:not(#info){display:flex;gap:8px}footer div .t{min-height:54px}footer #ronde{flex:1;font-size:19px}
+#ganti{font-size:14px;font-weight:700}
+#pesan{position:absolute;left:14px;right:14px;bottom:196px;background:#fff;color:#1d2a2c;padding:12px 14px;border-radius:12px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s}
+#pesan.b{opacity:1}
+.kt{animation:j 3.2s ease-in both}
+@keyframes j{from{transform:translateY(-150px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.kt{animation:none}#pesan{transition:none}}
+#hasil li.kom{background:#5b3f7d}#hasil li.kom small{color:#e6d8f7}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="isi">
+<header>
+<svg viewBox="0 0 400 264" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<rect width="400" height="264" fill="#f7b27a"/><circle cx="200" cy="150" r="74" fill="#ffe2b0"/>
+<path d="M0 206l70-52 44 30 58-56 28 22 34-20 80 60 86-30v104H0z" fill="#e58d62"/>
+<g fill="#b8553f"><path d="M286 264V132h28v132zM318 264V104h30v160zM352 264V150h34v114z"/><path d="M318 104l15-24 15 24z"/></g>
+<g fill="#8e3a34"><path d="M28 264V140h34v124z"/><path d="M20 140q25-8 50 0l-8-15H28z"/><path d="M32 125q13-26 26 0z"/></g><circle cx="45" cy="158" r="12" fill="#ffe2b0"/><path d="M45 150v8l6 4" stroke="#8e3a34" stroke-width="2.6" fill="none"/>
+<path d="M0 222q50-12 100 0t100 0 100 0 100 0v42H0z" fill="#0d5059"/>
+<g id="kt"></g>
+</svg>
+<div id="judul"><h1></h1><p></p></div>
+</header>
+<div id="sets"></div>
+<section><h2>Hasil akhir</h2><ol id="hasil"></ol></section>
+</div>
+<footer><div id="info" role="status"></div><div><button class="t" id="ruang">Ruang tunggu</button><button class="t p" id="ronde">Ronde Baru</button></div><button class="t" id="ganti"></button></footer>
+<div id="pesan" role="status"></div>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i);let menang=true,jam,tunda,siap={Rani:1};
+const W={'Biru muda':['#8fd6f2','#0b2c3a','pantai'],Merah:['#d5352f','#fff','gedung'],Bandara:['#2b2f33','#fff','pesawat'],Jingga:['#f08a2c','#2b1200','jalan'],Kuning:['#f6cf3a','#2e2400','gunung'],Hijau:['#2f9950','#fff','gunung']};
+const G={pantai:'<rect width="100" height="70" fill="#c9ecfa"/><circle cx="74" cy="18" r="10" fill="#ffd982"/><path d="M0 40h100v30H0z" fill="#3d9cc9"/><path d="M0 56q25-10 50 0t50-2v16H0z" fill="#f5dfae"/><path d="M26 60q-3-18 3-32" stroke="#8a5a34" stroke-width="4" fill="none"/><path d="M29 28q-14-8-20 4 12-6 20-4zM29 28q14-10 22 2-13-5-22-2zM29 28q-4-14-14-12 10 3 14 12zM29 28q5-13 15-10-11 2-15 10z" fill="#2f9950"/>',
+gedung:'<rect width="100" height="70" fill="#ffd3a1"/><path d="M0 56h100v14H0z" fill="#5e8246"/><path d="M40 62V24h20v38z" fill="#a8432f"/><path d="M36 24q14-5 28 0l-5-9H41z" fill="#5c2b22"/><path d="M44 15q6-12 12 0z" fill="#5c2b22"/><circle cx="50" cy="33" r="6" fill="#fff"/><path d="M50 29v4l3 2" stroke="#5c2b22" stroke-width="1.6" fill="none"/><path d="M12 62V42h20v20zM68 62V42h20v20z" fill="#c65a3f"/>',
+pesawat:'<rect width="100" height="70" fill="#a9d3ea"/><path d="M0 58h100v12H0z" fill="#5a6468"/><path d="M8 64h14M34 64h14M60 64h14M86 64h10" stroke="#fff" stroke-width="2"/><g transform="rotate(-12 50 34)"><path d="M16 30h54q14 0 16 6-2 5-16 5H26z" fill="#fff"/><path d="M16 30l-6-13h8l10 13zM44 38l-14 17h9l20-17zM48 31l-6-13h7l12 13z" fill="#d5352f"/></g>',
+jalan:'<rect width="100" height="70" fill="#ffe0b3"/><path d="M0 60V22h26v38zM74 60V18h26v42z" fill="#c65a3f"/><path d="M5 30h6v8H5zM15 30h6v8h-6zM80 27h6v8h-6zM90 27h6v8h-6z" fill="#fff3cf"/><path d="M42 30h16l30 40H12z" fill="#6b6f73"/><path d="M50 34v6M50 46v8M50 60v10" stroke="#fff" stroke-width="3"/>',
+gunung:'<rect width="100" height="70" fill="#cfe9ee"/><path d="M0 54l30-36 20 22 16-16 34 34v12H0z" fill="#7a6a8f"/><path d="M30 18l9 10-6 3-4-4-6 3z" fill="#fff"/><path d="M0 54q25-8 50 0t50 0v16H0z" fill="#4a9a5c"/>'};
+const orang='<svg viewBox="0 0 24 24" fill="#1d2a2c"><circle cx="12" cy="8" r="4.6"/><path d="M3.5 21q0-7.5 8.5-7.5t8.5 7.5z"/></svg>',robot='<svg viewBox="0 0 24 24" fill="#1d2a2c"><path d="M11 2h2v4h-2z"/><rect x="4" y="6" width="16" height="13" rx="4"/><circle cx="9" cy="12" r="1.9" fill="#fff"/><circle cx="15" cy="12" r="1.9" fill="#fff"/></svg>';
+const kom=['Stip Balsem','Jeff Besok'];
+const D={true:{j:'Kamu menang!',p:'Kamu jalan pertama di ronde berikutnya.',s:{'Biru muda':'Losari, Parangtritis, Senggigi',Merah:'Jam Gadang, Ampera, Rotterdam',Bandara:'Soekarno-Hatta, Ngurah Rai, Kualanamu, Hasanuddin'},h:[['Kamu',3,11,'#ffb45e'],['Rani',2,14,'#ff7f6b'],['Dimas',1,13,'#6fd08c'],['Stip Balsem',1,7,'#f2d25c'],['Jeff Besok',0,5,'#9fb4ff']]},
+false:{j:'Rani menang!',p:'Rani jalan pertama di ronde berikutnya.',s:{Jingga:'Braga, Malioboro, Legian',Kuning:'Toba, Bromo, Labuan Bajo',Hijau:'Bunaken, Ubud, Raja Ampat'},h:[['Rani',3,14,'#ff7f6b'],['Kamu',2,11,'#ffb45e'],['Dimas',1,13,'#6fd08c'],['Stip Balsem',1,7,'#f2d25c'],['Jeff Besok',0,5,'#9fb4ff']]}};
+const pesan=t=>{$('pesan').textContent=t;$('pesan').classList.add('b');clearTimeout(jam);jam=setTimeout(()=>$('pesan').classList.remove('b'),2600)};
+const gambar=()=>{const d=D[menang];
+document.querySelector('#judul h1').textContent=d.j;document.querySelector('#judul p').textContent=d.p;
+$('sets').innerHTML=Object.entries(d.s).map(([w,n])=>`<div class="s" style="--c:${W[w][0]};--k:${W[w][1]}"><svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${G[W[w][2]]}</svg><b>${w}</b><span>${n}</span></div>`).join('');
+$('hasil').innerHTML=d.h.map(([n,s,b,c])=>`<li class="${s==3?'j':''} ${kom.includes(n)?'kom':''}"><span class="a" style="--c:${c}">${kom.includes(n)?robot:orang}</span><div><b class="n">${n}</b><small>${s} set, bank ${b} Keping</small></div><span class="d" aria-hidden="true">${[0,1,2].map(i=>`<u class="${i<s?'f':''}"></u>`).join('')}</span></li>`).join('');
+$('info').innerHTML=['Kamu','Rani','Dimas'].map(n=>`<span class="${siap[n]?'y':''}">${n} ${siap[n]?'siap main lagi':'belum siap'}</span>`).join('');$('ronde').textContent=siap.Kamu?'Siap, 2 dari 3':'Ronde Baru';$('ronde').classList.toggle('p',!siap.Kamu);$('ronde').disabled=!!siap.Kamu;$('ganti').textContent=menang?'Contoh: lihat kalau kalah':'Contoh: lihat kalau menang';
+const c=['#d5352f','#2546a8','#2f9950','#fff','#e86aa6'];
+$('kt').innerHTML=menang?Array.from({length:34},(_,i)=>{const x=(i*83)%396,y=70+(i*47)%130;return `<g class="kt" style="animation-delay:${(i%7)*.09}s"><rect x="${x}" y="${y}" width="7" height="12" rx="1.5" fill="${c[i%5]}" transform="rotate(${i*37} ${x} ${y})"/></g>`}).join(''):'';
+};
+$('ganti').onclick=()=>{menang=!menang;clearTimeout(tunda);siap={Rani:1};gambar();$('isi').scrollTop=0};
+$('ronde').onclick=()=>{siap.Kamu=1;gambar();pesan('Kamu siap main ronde lagi.');tunda=setTimeout(()=>{siap.Dimas=1;gambar();pesan('Dimas siap main ronde lagi.');$('ronde').textContent='Siap, 3 dari 3';tunda=setTimeout(()=>{pesan('Semua siap, ronde baru dimulai.');tunda=setTimeout(()=>{siap={Rani:1};gambar()},3500)},1800)},2500)};
+$('ruang').onclick=()=>pesan('Kembali ke ruang tunggu dengan pemain yang sama.');
+gambar();
+}
+</script>
+</body>
+</html>

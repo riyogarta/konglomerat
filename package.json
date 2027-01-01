@@ -1,0 +1,35 @@
+{
+  "name": "konglomerat",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Gim kartu Konglomerat untuk 2 sampai 5 pemain",
+  "type": "module",
+  "engines": {
+    "node": "22.24.0"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "uji-bot": "vitest run tes/bot.test.ts -t \"permainan antarbot\"",
+    "dev": "node alat/dev.mjs",
+    "start": "tsx src/server/utama.ts",
+    "server:dev": "PORT=${PORT:-4174} tsx watch src/server/utama.ts",
+    "build": "vite build",
+    "ambil-gambar": "node alat/ambil-gambar.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "happy-dom": "^21.0.4",
+    "playwright-core": "^1.50.0",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vite": "8.4.6",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@fontsource/baloo-2": "6.0.2",
+    "@fontsource/nunito-sans": "6.0.2",
+    "ws": "^8.23.4"
+  }
+}

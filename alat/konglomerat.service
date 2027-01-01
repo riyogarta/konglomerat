@@ -1,0 +1,14 @@
+[Unit]
+Description=Konglomerat, meja latihan (vite preview di 127.0.0.1:4173)
+After=network.target
+
+[Service]
+Type=simple
+User=syne
+WorkingDirectory=/home/syne/konglomerat
+ExecStart=/usr/bin/node /home/syne/konglomerat/node_modules/vite/bin/vite.js preview
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

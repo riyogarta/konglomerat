@@ -1,0 +1,105 @@
+/* Layar depan, ruang tunggu, dan pemenang (tahap 4), diambil dari mockup-depan.html,
+   mockup-ruang-tunggu.html, dan mockup-pemenang.html. Dibatasi di bawah #depan, #tunggu, dan #menang
+   supaya tidak bentrok dengan gaya meja. Juga tanda koneksi putus dan keadaan kursi di meja. */
+
+/* Tanda koneksi putus: selalu di atas, di semua layar */
+#koneksi{position:fixed;left:50%;transform:translateX(-50%);top:0;width:min(460px,100%);z-index:7;background:#c53d3d;color:#fff;font-weight:800;font-size:14px;text-align:center;padding:8px 12px calc(8px + env(safe-area-inset-top,0px))}
+#koneksi[hidden]{display:none}
+
+/* Meja: sisa waktu dan keadaan kursi */
+#sisa{flex:none;min-width:46px;padding:2px 7px;border-radius:8px;background:#ffffff1f;font:800 17px/1.3 "Baloo 2",sans-serif;text-align:center}
+#sisa.mepet{background:#c53d3d;color:#fff}
+#status{flex:none;display:flex;align-items:center;gap:8px;background:#5b3f7d;color:#fff;padding:6px 10px;font-size:14px;line-height:1.25}
+#status span{flex:1}#status[hidden]{display:none}
+
+/* Bersama */
+#depan,#tunggu,#menang{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#depan .isi,#tunggu .isi,#menang .isi{flex:1;overflow-y:auto;min-height:0}
+#tunggu footer,#menang footer{flex:none;background:#083d45;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:8px}
+#tunggu footer>div,#menang footer>div:not(#info){display:flex;gap:8px}
+
+/* Layar depan */
+#depan header{position:relative;flex:1 0 288px;min-height:288px;background:#f7b27a;color:#2b1200;overflow:hidden}
+#depan header>svg{position:absolute;inset:0;width:100%;height:100%}
+#depan h1{position:relative;margin:0;padding:18px 12px 0;text-align:center;font:800 50px/1 "Baloo 2",system-ui,sans-serif}
+#depan header p{position:relative;margin:2px 0 0;text-align:center;font-weight:700;font-size:16px}
+#kipas{position:absolute;left:50%;bottom:14px;width:0}
+.kp{position:absolute;bottom:0;left:-56px;width:112px;height:158px;border-radius:13px;overflow:hidden;background:#fff;box-shadow:0 5px 0 #0003;transform-origin:50% 130%;display:flex;flex-direction:column;color:var(--k)}
+.kp:nth-child(1){transform:rotate(-21deg)}.kp:nth-child(2){transform:rotate(21deg)}.kp:nth-child(3){transform:translateY(-12px)}
+.kp svg{flex:1;height:0;width:100%;display:block}
+.kp b{background:var(--c);padding:6px 9px 7px;font:700 16px/1.05 "Baloo 2",sans-serif}.kp small{display:block;font:600 13px/1.1 "Nunito Sans",sans-serif}
+#depan main{position:relative;padding:18px 16px calc(14px + env(safe-area-inset-bottom,0px));display:grid;gap:12px;background:#0d5059;border-top:5px solid #083d45;font-size:16px}
+#depan label{display:block;margin-bottom:5px;font-size:15px}
+#depan input{width:100%;height:52px;border-radius:13px;border:2px solid #ffffff55;background:#07333a;padding:0 14px;font-size:18px;font-weight:700}
+#depan input::placeholder{color:#9fc4c4;font-weight:600}
+#depan .t{min-height:52px;border-radius:13px;padding:0 16px;white-space:nowrap;flex:none;text-align:center}
+#buat{width:100%;min-height:58px;font-size:20px}
+#depan .g{display:flex;gap:8px}
+#depan .g input{text-transform:uppercase;letter-spacing:.16em;font:800 24px "Baloo 2",sans-serif}
+#depan .g input::placeholder{letter-spacing:.04em;font:600 16px "Nunito Sans",sans-serif;text-transform:none}
+#balik{display:flex;align-items:center;gap:10px;background:#fdf3dd;color:#3a2a18;border-radius:13px;padding:9px 9px 9px 14px;font-size:15px;line-height:1.25}
+#balik span{flex:1}#balik .t{min-height:44px}#balik:empty{display:none}
+#salah{margin:0;color:#ffc9a3;font-size:15px}#salah:empty{display:none}
+#depan .b{display:flex}#depan .b .t{min-height:44px;font-size:15px}
+
+/* Ruang tunggu */
+#tunggu .isi{display:flex;flex-direction:column;gap:16px;padding-bottom:16px;font-size:15px}
+#tunggu header{position:relative;background:#f7b27a;color:#2b1200;flex:none}
+#tunggu header svg{display:block;width:100%;height:172px}
+#tunggu header h1{position:absolute;left:16px;top:14px;font-size:38px;font-weight:800}
+#tunggu section{padding:0 14px}
+#tunggu h2{font-size:20px;margin:0}
+#undang{display:flex;align-items:center;gap:12px;background:#fdf3dd;color:#3a2a18;margin:-34px 14px 0;padding:10px 12px 10px 16px;border-radius:14px;position:relative;box-shadow:0 4px 0 #0003}
+#undang div{flex:1}#undang small{font-size:14px}
+#kode{display:block;font:800 38px/1.05 "Baloo 2",system-ui,sans-serif;letter-spacing:.08em}
+#aktif{margin:0 14px;background:#fdf3dd;color:#3a2a18;border-radius:13px;padding:11px 14px;border-left:8px solid #c4502c}
+#aktif b{display:block;font:800 18px/1.15 "Baloo 2",system-ui,sans-serif}#aktif small{font-size:14px;display:block;margin-top:2px}
+#tunggu ul,#menang ol{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}
+#tunggu li{display:flex;align-items:center;gap:11px;background:#0f5b65;border-radius:13px;padding:7px 8px 7px 10px;min-height:58px}
+#tunggu li.b{background:#5b3f7d}#tunggu li.b small{color:#e6d8f7}
+#tunggu li.ks{background:none;border:2px dashed #ffffff55}
+.av{flex:none;width:40px;height:40px;border-radius:50%;background:var(--c);display:grid;place-items:center}.av svg{width:26px;height:26px}
+#tunggu li div,#menang li div{flex:1}
+#tunggu li b.n,#menang li b.n{display:block;font-size:18px}
+#tunggu li small{font-size:14px;color:#cdeae8}
+.op{background:#0f5b65;border-radius:13px;padding:11px 12px;margin-top:8px;display:flex;gap:12px;align-items:center}
+.op div{flex:1}.op b{display:block;font-size:16px}.op small{font-size:14px;color:#cdeae8;display:block}
+.sw{flex:none;width:58px;height:44px;position:relative}
+.sw::before{content:"";position:absolute;left:0;top:5px;width:58px;height:34px;border-radius:99px;background:#07333a}
+.sw::after{content:"";position:absolute;left:4px;top:9px;width:26px;height:26px;border-radius:50%;background:#cdeae8;transition:left .15s}
+.sw[aria-checked=true]::before{background:#ffb45e}.sw[aria-checked=true]::after{left:28px;background:#3b1d00}
+.sw:disabled{opacity:.75}
+.ya{color:#8fe3a8;font-weight:800}
+#tunggu footer .t{flex:1;text-align:center;font-size:14px;padding:0 6px;font-weight:700}
+#tunggu footer #utama .t{min-height:54px;font-size:15px;flex:none;padding:0 14px}
+#tunggu footer #utama .p{flex:1;font-size:18px;font-weight:800;padding:0 8px}
+#tunggu footer .p:disabled{opacity:1;background:#1c5f68;color:#cdeae8}
+
+/* Layar pemenang */
+#menang header{position:relative;background:#f7b27a;color:#2b1200;text-align:center}
+#menang header svg{display:block;width:100%;height:264px}
+#judul{position:absolute;left:12px;right:12px;top:16px}
+#judul h1{font-size:44px;font-weight:800}
+#judul p{margin:4px 0 0;font-size:16px;font-weight:700}
+#sets3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-92px 12px 0;position:relative}
+.s3{background:#fff;color:#1d2a2c;border-radius:13px;overflow:hidden;box-shadow:0 4px 0 #0003;outline:3px solid #ffb45e}
+.s3:nth-child(1){transform:rotate(-3deg) translateY(6px)}.s3:nth-child(3){transform:rotate(3deg) translateY(6px)}
+.s3 svg{display:block;width:100%;height:74px}
+.s3 b{display:block;background:var(--c);color:var(--k);padding:5px 8px 4px;font:700 17px/1.1 "Baloo 2",sans-serif}
+.s3 span{display:block;padding:6px 8px 9px;font-size:13px;line-height:1.3}
+#menang section{padding:26px 14px 16px}
+#menang h2{font-size:20px;margin:0}
+#menang li{display:flex;align-items:center;gap:11px;background:#0f5b65;border-radius:13px;padding:8px 12px 8px 10px;min-height:56px}
+#menang li.j{background:#ffb45e;color:#3b1d00}#menang li.j .av{background:#fff}
+#menang li.kom{background:#5b3f7d}#menang li.kom small{color:#e6d8f7}
+#menang li small{font-size:14px;opacity:.9}
+.d3{display:flex;gap:4px}.d3 u{width:17px;height:23px;border-radius:4px;border:2px solid #ffffff70}.d3 u.f{background:#ffb45e;border-color:#ffb45e}#menang li.j .d3 u{background:#3b1d00;border-color:#3b1d00}
+#info{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#info span{text-align:center;font-size:13px;line-height:1.2;padding:6px 4px;border-radius:10px;border:2px dashed #ffffff55;color:#cdeae8}
+#info .y{background:#2f9950;border:2px solid #2f9950;color:#fff;font-weight:800}
+#menang footer .t{min-height:54px;text-align:center;padding:0 10px}
+#ronde{flex:1;font-size:19px}
+#menang #keluar{font-size:14px;font-weight:700}
+.kt{animation:jatuh 3.2s ease-in both}
+@keyframes jatuh{from{transform:translateY(-150px)}to{transform:none}}
+@media(prefers-reduced-motion:reduce){.kt{animation:none}.sw::after{transition:none}}
