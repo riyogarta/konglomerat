@@ -267,11 +267,10 @@ export function tagihanUlangTahun(k: Keadaan, s: number): number {
   return 3 + 3 * n;
 }
 
-/** Sasaran yang memenuhi dua syarat Operasi Tangkap Tangan (7.13). */
+/** Sasaran yang memenuhi dua syarat Operasi Tangkap Tangan (7.13): dua set lengkap, warnanya boleh sama, dan uang di bank. */
 export function sahOTT(k: Keadaan, s: number): boolean {
   const p = k.pemain[s];
-  const warna = new Set(p.meja.filter(lengkap).map((g) => g.warna));
-  return warna.size >= 2 && p.bank.length > 0;
+  return p.meja.filter(lengkap).length >= 2 && p.bank.length > 0;
 }
 
 export { isProperti };

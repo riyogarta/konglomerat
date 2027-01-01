@@ -319,7 +319,7 @@ Hanya berlaku kalau opsi Kartu Tambahan aktif. Untuk Razia, semuanya dihitung se
 **Operasi Tangkap Tangan**
 
 - Namanya selalu ditulis lengkap di layar, jangan disingkat OTT.
-- Sasaran harus memenuhi **dua syarat sekaligus**: punya dua set lengkap berbeda warna, dan ada minimal satu kartu di banknya. Kartu aksi yang disimpan di bank ikut dihitung sebagai uang. Kedua syarat juga berlaku untuk pemain yang sedang di penjara. Kalau tidak ada lawan yang memenuhi, kartu ini hanya bisa disimpan di bank.
+- Sasaran harus memenuhi **dua syarat sekaligus**: punya dua set lengkap (warnanya boleh sama atau berbeda), dan ada minimal satu kartu di banknya. Kartu aksi yang disimpan di bank ikut dihitung sebagai uang. Kedua syarat juga berlaku untuk pemain yang sedang di penjara. Kalau tidak ada lawan yang memenuhi, kartu ini hanya bisa disimpan di bank.
 - Semua properti di meja (dengan Renovasinya), semua isi bank, dan semua kartu di tangan sasaran masuk tumpukan buangan. **Tidak ada yang dibagikan ke pemain lain.** Kalau ada Inflasi di tangan sasaran, kartu itu tidak masuk tumpukan buangan (lihat Inflasi).
 - Ia juga masuk penjara satu giliran, dengan aturan yang sama seperti Masuk Penjara. Pada giliran berikutnya yang benar-benar ia mainkan, tangannya kosong sehingga ia mengambil 5 kartu (7.3).
 - Surat Utang bukan kartu, jadi tidak ikut dibuang dan tetap di pemegangnya. Utangnya ditagih lagi begitu ia mendapat giliran.

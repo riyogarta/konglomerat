@@ -44,7 +44,8 @@ export function tangga(w: Warna): string {
 /** Teks catatan: @kursi diganti nama, atau "kamu" untuk kursi sendiri. */
 export function teksCatat(v: Pandangan, x: string): string {
   const t = esc(x).replace(/@(\d)/g, (_, i: string) => (+i === v.kursi ? 'kamu' : esc(v.pemain[+i]?.nama ?? '?')));
-  return t.startsWith('kamu') ? 'K' + t.slice(1) : t;
+  const u = (t.startsWith('kamu') ? 'K' + t.slice(1) : t).replace(/milik kamu/g, 'milikmu');
+  return u.replace(/^Kamu di penjara\. Gilirannya dilewati\./, 'Kamu di penjara. Giliranmu dilewati.');
 }
 
 /**

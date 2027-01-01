@@ -146,7 +146,9 @@ export function judulTanya(v: Pandangan): string {
       return `${nama(x?.pelaku)} menagihmu ${n} Keping lewat ${namaKartu}.`;
     }
     case 'pilih':
-      return `Pilih yang kamu ambil dari ${nama(x?.sasaran[x.i])}.`;
+      return x?.jenis === 'inflation'
+        ? `Pilih yang ditarik dari ${nama(x.sasaran[x.i])}.`
+        : `Pilih yang kamu ambil dari ${nama(x?.sasaran[x.i])}.`;
     case 'bagi':
       return x?.jenis === 'strip_bank'
         ? `${nama(x.pelaku)} memainkan Kena Pajak. Simpan satu kartu bank, bagikan sisanya.`

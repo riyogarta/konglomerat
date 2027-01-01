@@ -14,7 +14,7 @@ export const ATURAN_MAIN: [string, string[]][] = [
   "Giliranmu",
   [
    "Ambil 2 kartu. Kalau tanganmu kosong di awal giliran, ambil 5 kartu.",
-   "Lunasi dulu Surat Utangmu yang dipegang lawan, kalau ada.",
+   "Lunasi dulu Surat Utangmu yang dipegang lawan, kalau ada. Hanya Peninjauan Kembali yang boleh dimainkan lebih dulu.",
    "Letakkan sampai 3 kartu. Boleh kurang, boleh juga tidak sama sekali.",
    "Kalau kartu di tanganmu lebih dari 7, buang pilihanmu sampai tersisa 7."
   ]
@@ -42,7 +42,7 @@ export const ATURAN_MAIN: [string, string[]][] = [
   "Surat Utang",
   [
    "Tiap pemain punya 3 Surat Utang. Surat yang kamu terbitkan dipegang oleh pemain yang kamu utangi.",
-   "Di giliranmu berikutnya, tebus tiap surat dengan satu kartu apa pun dari tanganmu, berapa pun nilainya. Ini dihitung sebagai meletakkan satu kartu.",
+   "Di giliranmu berikutnya, tebus tiap surat dengan satu kartu apa pun dari tanganmu, kecuali Inflasi, berapa pun nilainya. Ini dihitung sebagai meletakkan satu kartu.",
    "Penerima langsung memainkan kartu itu, dan suratnya kembali kepadamu.",
    "Kalau belum semua bisa ditebus, sisanya terbawa ke giliran berikutnya.",
    "Kalau ketiga suratmu sudah dipegang lawan, kekurangan bayar berikutnya hangus.",

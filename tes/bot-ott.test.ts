@@ -41,6 +41,18 @@ describe('menahan uang saat punya dua set lengkap', () => {
     }
   });
 
+  it('revisi 2 no. 26: dua set lengkap sewarna juga memicu undian menahan uang', () => {
+    const hasil = new Set<string>();
+    for (let b = 1; b <= 40; b++) {
+      const k = siapkan(3, { kartuTambahan: true });
+      meja(k, 0, 'kuning', ['p15', 'p16', 'p17']);
+      meja(k, 0, 'kuning', ['d03', 'd04', 'b01']);
+      tangan(k, 0, ['u12']);
+      hasil.add(pilih(k, b).jenis);
+    }
+    expect([...hasil].sort()).toEqual(['bank', 'selesai']);
+  });
+
   it('diundi ulang saat jumlah set berubah', () => {
     const ingat: IngatanBot = { set: 1 };
     pilih(duaSet(), 3, ingat);

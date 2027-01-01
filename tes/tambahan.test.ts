@@ -30,10 +30,34 @@ describe('Masuk Penjara', () => {
 });
 
 describe('Operasi Tangkap Tangan', () => {
-  it('syarat: dua set lengkap berbeda warna dan bank tidak kosong', () => {
+  it('syarat: dua set lengkap dan bank tidak kosong (bank kosong ditolak)', () => {
     const k = siapkan(2, T);
     meja(k, 1, 'cokelat', ['p01', 'p02']);
     meja(k, 1, 'biru_tua', ['p21', 'p22']);
+    tangan(k, 0, ['t03']);
+    expect(ditolak(k, 0, { jenis: 'main', kartu: 't03', sasaran: 1 })).toBe(
+      'Lawan itu belum punya dua set lengkap dan uang di bank.',
+    );
+  });
+
+  it('revisi 2 no. 26: dua set lengkap sewarna (dua set Kuning) memenuhi syarat', () => {
+    let k = siapkan(2, T);
+    meja(k, 1, 'kuning', ['p15', 'p16', 'p17']);
+    meja(k, 1, 'kuning', ['d03', 'd04', 'b01']);
+    bank(k, 1, ['u01']);
+    tangan(k, 0, ['t03']);
+    k = jalan(k, 0, { jenis: 'main', kartu: 't03', sasaran: 1 });
+    if (k.tanya?.jenis === 'tidak') k = jalan(k, 1, { jenis: 'lewat' });
+    expect(k.pemain[1].meja).toEqual([]);
+    expect(k.pemain[1].bank).toEqual([]);
+    expect(k.pemain[1].penjara).toBe(1);
+  });
+
+  it('revisi 2 no. 26: satu set lengkap saja tetap ditolak', () => {
+    const k = siapkan(2, T);
+    meja(k, 1, 'kuning', ['p15', 'p16', 'p17']);
+    meja(k, 1, 'kuning', ['d03', 'd04']);
+    bank(k, 1, ['u01']);
     tangan(k, 0, ['t03']);
     expect(ditolak(k, 0, { jenis: 'main', kartu: 't03', sasaran: 1 })).toBe(
       'Lawan itu belum punya dua set lengkap dan uang di bank.',

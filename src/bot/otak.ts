@@ -34,6 +34,8 @@ let tahanUang = false;
 
 const warnaSet = (meja: Kelompok[]) => new Set(meja.filter(lengkap).map((g) => g.warna));
 const jumlahSet = (p: PandanganPemain) => warnaSet(p.meja).size;
+/** Set lengkap apa pun warnanya: hitungan syarat Operasi Tangkap Tangan (7.13). */
+const jumlahSetOTT = (p: PandanganPemain) => p.meja.filter(lengkap).length;
 const nilaiBank = (p: PandanganPemain) => p.bank.reduce((t, id) => t + nilaiKartu(id), 0);
 const bahaya = (v: Pandangan, t: number) => t !== v.kursi && !!v.pemain[t] && jumlahSet(v.pemain[t]) >= 2;
 /** Sasaran masih punya Surat Utang yang bisa diterbitkan: tagihan yang tidak terbayar tetap menghasilkan. */
@@ -402,7 +404,7 @@ function pilihBuang(v: Pandangan): Langkah {
  * Diundi 50:50 sekali saat jumlah set lengkap berubah, lalu dipegang di `ingat`.
  */
 function aturTahan(v: Pandangan, ingat: IngatanBot, benih: number): [boolean, number] {
-  const n = jumlahSet(v.pemain[v.kursi]);
+  const n = jumlahSetOTT(v.pemain[v.kursi]);
   if (ingat.set !== n) {
     ingat.set = n;
     ingat.tahan = undefined;
