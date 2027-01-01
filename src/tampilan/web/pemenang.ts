@@ -35,7 +35,8 @@ function htmlSetMenang(v: Pandangan): string {
     .map((g) => {
       const w = WARNA_KARTU[g.warna];
       const pertama = g.kartu.find((id) => kartu(id).jenis === 'properti') ?? g.kartu[0];
-      const nama = g.kartu.filter((id) => kartu(id).jenis === 'properti').map((id) => esc(namaDiKartu(kartu(id)))).join(', ');
+      // Properti Dwiwarna dan Properti Bebas ikut disebut (Revisi 2 nomor 21).
+      const nama = g.kartu.map((id) => esc(namaDiKartu(kartu(id)))).join(', ');
       return `<div class="s3" style="--c:${w.latar};--k:${w.tulisan}">${gambarKartu(pertama).svg}<b>${namaWarna(g.warna)}</b><span>${nama || `${g.kartu.length} kartu`}</span></div>`;
     })
     .join('');

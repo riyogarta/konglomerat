@@ -63,6 +63,8 @@ export function mulaiGiliran(k: Keadaan): void {
     k.diletakkan = 0;
     k.lagi = false;
     k.nomorGiliran++;
+    // Batas antargiliran di catatan (Revisi 2 nomor 19); layar menampilkannya berbeda.
+    k.log.push(`Giliran @${s}.`);
     ambilAwalGiliran(k, s);
     k.fase = wajibLunasi(k, s) ? 'lunasi' : 'main';
     return;

@@ -72,6 +72,9 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 #jalan{flex:none;display:flex;flex-direction:column;justify-content:flex-end;width:100%;height:68px;overflow:hidden;background:#062f36;padding:0 12px 6px;font-size:14px;line-height:20px;border-top:2px solid #17707b;text-align:left}
 #jalan div{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#b9dad8}
 #jalan div.baru{color:#fff;font-weight:800;white-space:normal;max-height:40px}
+/* Batas antargiliran (Revisi 2 nomor 19): garis tipis dan tulisan redup */
+#jalan div.gil{color:#7fb3b0;font-weight:700;font-size:13px;border-top:1px solid #ffffff2e;margin-top:2px}
+.riwayat li.gil{color:#9fc4c4;font-size:13px;font-weight:700;list-style:none;border-top:1px solid #ffffff33;padding-top:5px;margin-top:4px}
 @media(min-height:700px){#jalan{height:88px}}
 .riwayat{margin:0;padding-left:24px;display:grid;gap:7px;font-size:15px;line-height:1.35}
 
@@ -129,6 +132,10 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 #lembar p{margin:0;font-size:16px;line-height:1.4}
 #lembar .t{width:100%;text-align:center;min-height:48px;font-size:16px}
 #lembar .sub{font-size:14px;color:#cdeae8}
+/* Tombol utama menempel di bawah lembar walau daftarnya panjang (Revisi 2 nomor 13) */
+#lembar:has(.tetap){padding-bottom:0}
+#lembar .tetap{position:sticky;bottom:0;z-index:1;display:grid;gap:8px;margin:0 -16px;padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));background:#0f5b65;box-shadow:0 -10px 12px -10px #000a}
+.baris .ke{flex:none;font-size:14px;color:#cdeae8;padding:0 4px}
 .sewa{display:flex;gap:6px}.sewa span{flex:1;text-align:center;background:#ffffff1c;border-radius:9px;padding:6px 2px;font-size:13px}.sewa b{display:block;font:800 20px "Baloo 2",sans-serif}
 .baris{display:flex;align-items:center;gap:8px;background:#0c4a53;border-radius:12px;padding:6px 8px}
 .baris>span{flex:1}
@@ -149,7 +156,7 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 #am ul{margin:0;padding:0 14px 13px 32px;display:grid;gap:7px;font-size:16px;line-height:1.4}#am details>p{padding:0 14px 13px}#am dl{margin:0;padding:0 14px 13px}#am dt{font:700 17px/1.2 "Baloo 2",system-ui,sans-serif;color:#ffd9a8}#am dd{margin:1px 0 10px;font-size:15px;line-height:1.38}
 
 /* Pesan singkat */
-#pesan{position:fixed;left:50%;transform:translateX(-50%);width:min(432px,calc(100% - 28px));top:112px;background:#fff;color:#1d2a2c;padding:12px 14px;border-radius:12px;font-size:15px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
+#pesan{position:fixed;left:50%;transform:translateX(-50%);width:min(432px,calc(100% - 28px));top:40%;background:#fff;color:#1d2a2c;padding:12px 14px;border-radius:12px;font-size:15px;box-shadow:0 6px 18px #0006;opacity:0;pointer-events:none;transition:opacity .2s;z-index:6}
 #pesan.b{opacity:1}
 
 @media(prefers-reduced-motion:reduce){#pesan{transition:none}.c.sor,.st.sor,.set.sor{animation:none;box-shadow:0 0 0 4px #fff}}
@@ -168,7 +175,7 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 #awal .t{min-height:52px;font-size:17px;text-align:center}
 #awal #mulai{min-height:58px;font-size:20px}
 .r{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px}
-.step{display:flex;align-items:center;gap:4px}.step .t{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}.step b{width:30px;text-align:center;font:800 20px "Baloo 2",sans-serif}
+.step{display:flex;align-items:center;gap:4px}.step .t{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1;display:grid;place-items:center;text-align:center}.step b{width:30px;text-align:center;font:800 20px "Baloo 2",sans-serif}
 .suratbesar{width:190px}.suratbesar svg{display:block;width:100%;height:auto;border-radius:6px;box-shadow:0 4px 0 #0004}
 
 /* Sakelar opsi di layar awal */

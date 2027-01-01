@@ -43,6 +43,26 @@ export function nilaiPilihan(k: Keadaan, s: number, pilihan: string[]): number {
   return total;
 }
 
+/**
+ * Rincian pembayaran untuk catatan (Revisi 2 nomor 17): nama properti yang dibayarkan, Renovasi,
+ * lalu jumlah Keping dari bank, misalnya "Jam Gadang dan 2 Keping". Dihitung sebelum kartu pindah.
+ */
+export function rincianBayar(k: Keadaan, s: number, pilihan: string[]): string {
+  const p = k.pemain[s];
+  const dipilih = new Set(pilihan);
+  const bagian: string[] = [];
+  let reno = 0;
+  for (const g of p.meja) {
+    for (const id of g.kartu) if (dipilih.has(id)) bagian.push(kartu(id).nama);
+    // Renovasi ikut kalau dipilih langsung atau seluruh kartu kelompoknya dibayarkan (7.9).
+    if (g.renovasi && (dipilih.has(g.renovasi) || g.kartu.every((id) => dipilih.has(id)))) reno++;
+  }
+  if (reno) bagian.push(reno > 1 ? `${reno} Renovasi` : 'Renovasi');
+  const bank = p.bank.filter((id) => dipilih.has(id)).reduce((a, id) => a + nilaiKartu(id), 0);
+  if (bank > 0) bagian.push(`${bank} Keping`);
+  return bagian.length > 1 ? `${bagian.slice(0, -1).join(', ')} dan ${bagian[bagian.length - 1]}` : bagian[0] ?? '';
+}
+
 /** null kalau pilihan sah, atau alasan penolakan. */
 export function cekPilihanBayar(k: Keadaan, s: number, tagihan: number, pilihan: string[]): string | null {
   const aset = asetBayar(k, s);

@@ -7,7 +7,7 @@ import { MAKS_LETAK, MAKS_TANGAN, kursiDitanya, salin, type Fase, type Keadaan }
 import { Tolak, tolak, type Hasil, type Langkah } from './langkah.js';
 import { bolehRespons, mulaiAksi, proses, sasaranSelesai, selesaiRantai } from './aksi.js';
 import { beriUlangTahun, catat, catatBayar, inflasiTerbuang, propertiMeja } from './efek.js';
-import { cekPilihanBayar, lakukanBayar, nilaiPilihan } from './bayar.js';
+import { cekPilihanBayar, lakukanBayar, nilaiPilihan, rincianBayar } from './bayar.js';
 import { cariKartu, lepasProperti, lepasSatu, periksaMenang, susunWarna, taruhKelompok, taruhProperti } from './meja.js';
 import { akhiriPeletakan, pindahGiliran, setelahLunasi } from './giliran.js';
 import { balasPK, lewatPK, mulaiPK } from './pk.js';
@@ -131,7 +131,7 @@ function jalankan(k: Keadaan, s: number, l: Langkah): void {
       u.pemegang = null;
       k.transit.push(l.kartu);
       k.tanya = { kursi: l.penerima, jenis: 'terima', kartu: l.kartu, dari: s };
-      k.log.push(`@${s} melunasi satu Surat Utang kepada @${l.penerima}.`);
+      k.log.push(`@${s} melunasi satu Surat Utang kepada @${l.penerima} dengan ${kartu(l.kartu).nama}.`);
       return;
     }
     case 'terima': {
@@ -237,7 +237,8 @@ function jalankan(k: Keadaan, s: number, l: Langkah): void {
       const alasan = cekPilihanBayar(k, s, tagihan, l.kartu);
       if (alasan) tolak(alasan);
       const dibayar = nilaiPilihan(k, s, l.kartu);
-      catatBayar(x, s, dibayar, lakukanBayar(k, s, x.pelaku, tagihan, l.kartu));
+      const rincian = rincianBayar(k, s, l.kartu);
+      catatBayar(x, s, dibayar, lakukanBayar(k, s, x.pelaku, tagihan, l.kartu), rincian);
       k.tanya = null;
       if (x.jenis === 'birthday' && beriUlangTahun(k, x, s) === 'tunggu') {
         periksaMenang(k);

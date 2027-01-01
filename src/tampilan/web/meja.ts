@@ -4,21 +4,21 @@
 // (server lewat WebSocket, atau sumber buatan di tes), lalu mengirim satu langkah.
 // Tahap 4: sisa Batas Waktu, berhenti sementara, Ganti dengan bot, dan Ambil kembali.
 
-import { idAksi, kartu } from '../../aturan/kartu.js';
+import { kartu } from '../../aturan/kartu.js';
 import type { Langkah } from '../../aturan/langkah.js';
 import { sewaKelompok } from '../../aturan/meja.js';
 import { esc, gambarKartu, htmlKartu, namaDiKartu, teksKartu } from '../kartu.js';
 import { suratSvg } from '../ttd.js';
-import { pilihanKartu } from '../pilihan.js';
+import { alasanKartu, pilihanKartu } from '../pilihan.js';
 import { KABAR_EKONOMI } from '../teks-aturan.js';
 import type { Kiriman, SumberMeja } from '../sumber.js';
 import { rapikanKartu } from './rapikan.js';
 import {
   IKON_EKONOM, IKON_KARTU, IKON_UANG, WARNA_PEMAIN, cip, htmlAturan, htmlSets, htmlSetsPendek, jumlah, koin,
-  namaWarna, setBeda, tangga, teksCatat, teksSisa,
+  barisGiliran, namaWarna, setBeda, tangga, teksCatat, teksSisa,
 } from './meja-html.js';
 import { $, S, buka, kelompokSorot, kursiKomputer, pesan, saya, tombol, tutup } from './meja-keadaan.js';
-import { aturLembarWajib, bukaUlangWajib, kepalaTanya, lembarBagi, lembarBayar, lembarBuang, lembarPilih } from './meja-jawab.js';
+import { aturLembarWajib, bukaUlangWajib, kepalaTanya, lembarBagi, lembarBayar, lembarBuang, lembarPilih, tujuanBagi } from './meja-jawab.js';
 
 export { pesan } from './meja-keadaan.js';
 
@@ -27,6 +27,17 @@ let jamSisa = 0;
 let jamKotak = 0;
 const WAKTU_KOTAK = 20_000;
 const terpasang = new WeakSet<Element>();
+/**
+ * Ketukan kedua dari klik ganda jangan sampai mengenai kartu di belakang jendela yang baru tertutup
+ * (Revisi 2 nomor 14). Setelah langkah dikirim semua ketukan diabaikan sebentar; setelah jendela
+ * ditutup pemain, hanya ketukan di luar jendela yang diabaikan.
+ */
+export const JEDA_KETUK = 350;
+const jeda = { sampai: 0, semua: false };
+function mulaiJeda(semua: boolean): void {
+  jeda.sampai = Date.now() + JEDA_KETUK;
+  jeda.semua = semua;
+}
 
 /** Pasang meja dari sebuah sumber di dalam #app. */
 export function pasangSumber(sumber: SumberMeja): void {
@@ -49,7 +60,12 @@ export function pasangSumber(sumber: SumberMeja): void {
     window.addEventListener('resize', aturTepi);
     app.addEventListener('change', (e) => {
       const s = e.target as HTMLSelectElement;
-      if (S.sumber && s.dataset?.ke) S.keBagi[s.dataset.ke] = +s.value;
+      if (!S.sumber || !s.dataset?.ke) return;
+      if (s.value === '') delete S.keBagi[s.dataset.ke];
+      else S.keBagi[s.dataset.ke] = +s.value;
+      // Tombol Bagikan baru aktif setelah semua kartu punya penerima.
+      const b = document.getElementById('bagikan') as HTMLButtonElement | null;
+      if (b) b.disabled = !tujuanBagi();
     });
   }
   sumber.dengar(terima);
@@ -96,6 +112,7 @@ function kirim(l: Langkah): void {
   if (!S.sumber) return;
   const bekas = S.lembarWajib;
   tutup(true);
+  mulaiJeda(true);
   const h = S.sumber.kirim(l);
   if (!h.ok) {
     if (bekas) S.kunciWajib = '';
@@ -176,6 +193,7 @@ function gambarStatus(): void {
   let isi = '';
   const v = S.v;
   const tunggu = (v.ditungguKotak ?? []).filter((i) => i !== v.kursi);
+  const pj = v.pemain[v.kursi]?.penjara ?? 0;
   if (r?.berhenti) isi = '<span>Permainan berhenti sementara sampai ada pemain yang kembali.</span>';
   else if (r?.kursi[r.kursiSaya]?.diganti)
     isi = r.mintaKembali
@@ -185,8 +203,12 @@ function gambarStatus(): void {
     const nama = tunggu.map((i) => esc(v.pemain[i]?.nama ?? '?'));
     isi = `<span role="status">Menunggu ${nama.length > 1 ? `${nama.slice(0, -1).join(', ')} dan ${nama.at(-1)}` : nama[0]}...</span>`;
   }
+  // Kursi sendiri di penjara (Revisi 2 nomor 10): tanda tetap sampai hukumannya habis.
+  if (pj > 0 && v.fase !== 'selesai')
+    isi = `<span id="penjaraku" role="status"><b class="pj">Penjara</b> Kamu di penjara. ${pj > 1 ? `${pj} giliranmu berikutnya` : 'Giliranmu berikutnya'} dilewati.</span>` + isi;
   el.innerHTML = isi;
   el.hidden = !isi;
+  el.classList.toggle('penjara', pj > 0 && v.fase !== 'selesai');
 }
 
 function gambar(): void {
@@ -248,7 +270,7 @@ function gambar(): void {
 <div><h2>Bankmu <small>${jumlah(aku.bank)} Keping</small></h2><div class="uang">${aku.bank.length || !surat ? koin(aku.bank) : ''}${surat}</div></div>`;
 
   $('jalan').innerHTML = v.log.length
-    ? v.log.slice(-4).map((x, i, a) => `<div${i === a.length - 1 ? ' class="baru"' : ''}>${teksCatat(v, x)}</div>`).join('')
+    ? v.log.slice(-4).map((x, i, a) => `<div class="${[i === a.length - 1 ? 'baru' : '', barisGiliran(x) ? 'gil' : ''].filter(Boolean).join(' ')}">${teksCatat(v, x)}</div>`).join('')
     : '<div class="baru">Permainan dimulai.</div>';
 
   $('kartu').innerHTML = aku.tangan.map((id) => htmlKartu(id, { kecil: true })).join('') || '<span class="kosong">Tanganmu kosong.</span>';
@@ -272,10 +294,13 @@ function alasanTidakBisa(id: string): string {
   if (v.giliran !== v.kursi) return 'Tunggu giliranmu.';
   if (v.tanya || v.aksi || v.pk) return 'Tunggu aksi yang sedang berjalan selesai.';
   if (v.fase === 'buang') return 'Buang dulu kartu sampai tersisa 7.';
+  if (v.fase === 'lunasi')
+    return kartu(id).jenis === 'aksi' && kartu(id).nama === 'Inflasi'
+      ? 'Inflasi tidak bisa dipakai menebus Surat Utang. Tebus dulu dengan kartu lain.'
+      : 'Tebus dulu Surat Utangmu.';
   if (v.diletakkan >= 3) return 'Kamu sudah meletakkan 3 kartu.';
-  if (idAksi(id) === 'inflation') return 'Inflasi tidak bisa dimainkan atau disimpan di bank.';
-  if (idAksi(id) === 'block') return 'Tidak! dipakai saat lawan mengenaimu.';
-  return 'Kartu ini belum bisa dipakai sekarang.';
+  // Alasan khusus per kartu (Revisi 2 nomor 15).
+  return alasanKartu(v, id);
 }
 
 function lihatKartu(id: string): void {
@@ -291,13 +316,16 @@ function lihatKartu(id: string): void {
   if (saya().tangan.includes(id)) {
     const p = pilihanKartu(S.v, S.sah, id);
     isi += p.length ? tombol(p) : `<p class="sub">${esc(alasanTidakBisa(id))}</p>`;
+    // Kartu aksi atau sewa yang hanya bisa disimpan di bank: sebutkan kenapa efeknya belum bisa dipakai.
+    if (p.length && p.every((x) => x.langkah.jenis === 'bank') && (c.jenis === 'aksi' || c.jenis === 'sewa'))
+      isi += `<p class="sub" id="alasan">${esc(alasanTidakBisa(id))}</p>`;
   }
   buka(isi);
 }
 
 function htmlRiwayat(log: string[]): string {
   return log.length
-    ? `<ol class="riwayat" reversed>${[...log].reverse().map((x) => `<li>${teksCatat(S.v, x)}</li>`).join('')}</ol>`
+    ? `<ol class="riwayat" reversed>${[...log].reverse().map((x) => `<li${barisGiliran(x) ? ' class="gil"' : ''}>${teksCatat(S.v, x)}</li>`).join('')}</ol>`
     : '<p class="sub">Belum ada langkah.</p>';
 }
 
@@ -360,6 +388,13 @@ function bukaAturan(): void {
 
 // ---------- Ketukan ----------
 
+/** Pemain menutup jendela (Tutup, latar, Escape). */
+function tutupSendiri(): void {
+  const terbuka = document.getElementById('tirai')?.classList.contains('b');
+  tutup();
+  if (terbuka && !document.getElementById('tirai')?.classList.contains('b')) mulaiJeda(false);
+}
+
 /** Gambar ulang lembar yang sedang terbuka karena pilihan berubah; posisi gulir dipertahankan. */
 function gambarUlang(f: () => void): void {
   const l = $('lembar');
@@ -371,11 +406,12 @@ function gambarUlang(f: () => void): void {
 function ketuk(e: Event): void {
   if (!S.sumber) return;
   const el = e.target as HTMLElement;
-  if (el.id === 'tirai') return tutup();
+  if (Date.now() < jeda.sampai && (jeda.semua || !el.closest('#lembar, #kotak'))) return;
+  if (el.id === 'tirai') return tutupSendiri();
   const b = el.closest('button');
   if (!b) return;
   const d = b.dataset;
-  if (d.tutup !== undefined) return tutup();
+  if (d.tutup !== undefined) return tutupSendiri();
   if (b.id === 'aturan') return bukaAturan();
   if (b.id === 'jalan') return lihatRiwayat();
   if (b.id === 'buangan') return lihatBuangan();
@@ -421,9 +457,9 @@ function ketuk(e: Event): void {
     case 'ambil':
       return kirim({ jenis: 'pilih', properti: S.pilihProp, bank: S.pilihBank });
     case 'bagikan': {
-      const ke: Record<string, number> = {};
-      document.querySelectorAll<HTMLSelectElement>('#lembar select[data-ke]').forEach((s) => (ke[s.dataset.ke!] = +s.value));
-      return S.simpan ? kirim({ jenis: 'bagi', simpan: S.simpan, ke }) : pesan('Pilih satu yang kamu simpan.');
+      const ke = tujuanBagi();
+      if (!S.simpan) return pesan('Pilih satu yang kamu simpan.');
+      return ke ? kirim({ jenis: 'bagi', simpan: S.simpan, ke }) : pesan('Pilih penerima untuk setiap kartu.');
     }
     case 'buang':
       return kirim({ jenis: 'buang', kartu: [...S.dipilih] });
@@ -436,7 +472,7 @@ function ketuk(e: Event): void {
 }
 
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && S.sumber) tutup();
+  if (e.key === 'Escape' && S.sumber) tutupSendiri();
 });
 
 document.fonts?.ready.then(() => document.getElementById('lembar') && rapikanKartu(document.getElementById('lembar')!));

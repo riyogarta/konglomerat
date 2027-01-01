@@ -45,8 +45,11 @@ export function tangga(w: Warna): string {
 export function teksCatat(v: Pandangan, x: string): string {
   const t = esc(x).replace(/@(\d)/g, (_, i: string) => (+i === v.kursi ? 'kamu' : esc(v.pemain[+i]?.nama ?? '?')));
   const u = (t.startsWith('kamu') ? 'K' + t.slice(1) : t).replace(/milik kamu/g, 'milikmu');
-  return u.replace(/^Kamu di penjara\. Gilirannya dilewati\./, 'Kamu di penjara. Giliranmu dilewati.');
+  return u.replace(/^Kamu di penjara\. Gilirannya dilewati\./, 'Kamu di penjara. Giliranmu dilewati.').replace(/^Giliran kamu\.$/, 'Giliranmu.');
 }
+
+/** Baris batas giliran ("Giliran @2."), ditampilkan sebagai garis pemisah (Revisi 2 nomor 19). */
+export const barisGiliran = (x: string) => /^Giliran @\d\.$/.test(x);
 
 /**
  * Kotak warna properti lawan, misalnya 2/3. Set lengkap berbingkai kuning, Renovasi bertanda segitiga putih.

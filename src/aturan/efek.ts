@@ -119,8 +119,8 @@ export function catat(x: AksiBerjalan, t: string): void {
 }
 
 /** Hasil satu pembayaran tagihan. */
-export function catatBayar(x: AksiBerjalan, s: number, nilai: number, surat: boolean): void {
-  if (nilai > 0) catat(x, `${nilai} Keping dari @${s}`);
+export function catatBayar(x: AksiBerjalan, s: number, nilai: number, surat: boolean, rincian = ''): void {
+  if (nilai > 0) catat(x, `${rincian || `${nilai} Keping`} dari @${s}`);
   if (surat) catat(x, `Surat Utang dari @${s}`);
   if (nilai <= 0 && !surat) catat(x, `@${s} tidak bisa membayar`);
 }

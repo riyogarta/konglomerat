@@ -11,6 +11,8 @@
 #sisa.mepet{background:#c53d3d;color:#fff}
 #status{flex:none;display:flex;align-items:center;gap:8px;background:#5b3f7d;color:#fff;padding:6px 10px;font-size:14px;line-height:1.25}
 #status span{flex:1}#status[hidden]{display:none}
+#status.penjara{background:#7a2626}
+#status .pj{display:inline-block;padding:0 5px;margin-right:4px;border-radius:5px;background:#c53d3d;color:#fff;font-size:13px;font-weight:800}
 #kotak{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;padding:16px;background:#02181cd9}
 #kotak[hidden]{display:none}
 #kotak>div{width:100%;max-width:400px;display:grid;gap:12px;background:#0f5b65;border:3px solid #ffb45e;border-radius:20px;padding:18px 16px;box-shadow:0 10px 30px #0008}
@@ -70,7 +72,9 @@
 #tunggu li b.n,#menang li b.n{display:block;font-size:18px}
 #tunggu li small{font-size:14px;color:#cdeae8}
 .op{background:#0f5b65;border-radius:13px;padding:11px 12px;margin-top:8px;display:flex;gap:12px;align-items:center}
-.op div{flex:1}.op b{display:block;font-size:16px}.op small{font-size:14px;color:#cdeae8;display:block}
+.op div{flex:1}.op b{display:block;font-size:16px}
+/* Tombol Batas Waktu rata kanan, angka di tengah (Revisi 2 nomor 22) */
+.op .step{flex:none;margin-left:auto}.op .step b{width:44px;text-align:center;font:800 20px "Baloo 2",sans-serif}.op small{font-size:14px;color:#cdeae8;display:block}
 .sw{flex:none;width:58px;height:44px;position:relative}
 .sw::before{content:"";position:absolute;left:0;top:5px;width:58px;height:34px;border-radius:99px;background:#07333a}
 .sw::after{content:"";position:absolute;left:4px;top:9px;width:26px;height:26px;border-radius:50%;background:#cdeae8;transition:left .15s}
@@ -99,6 +103,8 @@
 #menang li{display:flex;align-items:center;gap:11px;background:#0f5b65;border-radius:13px;padding:8px 12px 8px 10px;min-height:56px}
 #menang li.j{background:#ffb45e;color:#3b1d00}#menang li.j .av{background:#fff}
 #menang li.kom{background:#5b3f7d}#menang li.kom small{color:#e6d8f7}
+/* Baris pemenang selalu jingga, juga kalau pemenangnya dimainkan komputer (Revisi 2 nomor 20) */
+#menang li.j.kom{background:#ffb45e;color:#3b1d00}#menang li.j.kom small{color:#3b1d00}
 #menang li small{font-size:14px;opacity:.9}
 .d3{display:flex;gap:4px}.d3 u{width:17px;height:23px;border-radius:4px;border:2px solid #ffffff70}.d3 u.f{background:#ffb45e;border-color:#ffb45e}#menang li.j .d3 u{background:#3b1d00;border-color:#3b1d00}
 #info{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
