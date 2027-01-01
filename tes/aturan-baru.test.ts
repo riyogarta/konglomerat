@@ -10,7 +10,7 @@ import type { Keadaan } from '../src/aturan/keadaan.js';
 describe('tulisan kartu Renovasi', () => {
   it('memakai kalimat "Satu warna hanya boleh satu Renovasi."', () => {
     expect((kartu('a28') as { teks: string }).teks).toBe(
-      'Pasang di salah satu kelompok propertimu. Sewanya naik 5 Keping. Satu warna hanya boleh satu Renovasi.',
+      'Pasang di salah satu kelompok propertimu. Sewanya naik 5 Kong. Satu warna hanya boleh satu Renovasi.',
     );
   });
 });

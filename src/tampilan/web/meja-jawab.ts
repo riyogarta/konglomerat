@@ -66,7 +66,7 @@ function lembarTanya(): void {
     case 'bagi':
       return lembarBagi(isi);
     case 'beri': {
-      const p = S.sah.flatMap((l) => (l.jenis === 'beri' ? [{ label: `Berikan ${kartu(l.kartu).nama} (${nilai(l.kartu)} Keping)`, langkah: l, utama: true }] : []));
+      const p = S.sah.flatMap((l) => (l.jenis === 'beri' ? [{ label: `Berikan ${kartu(l.kartu).nama} (${nilai(l.kartu)} Kong)`, langkah: l, utama: true }] : []));
       return buka(isi + tombol(p), true);
     }
     default:
@@ -99,9 +99,9 @@ export function lembarBayar(judul: string): void {
     ? `<p class="sub">Pilih yang kamu bayarkan. Tidak ada kembalian. Kartu di tangan tidak bisa dipakai.</p>` +
       aset
         .sort((a, b) => letak(a).localeCompare(letak(b)) || nilaiAset(b) - nilaiAset(a))
-        .map((id) => `<button class="cek" data-aset="${esc(id)}" aria-pressed="${S.dipilih.has(id)}">${namaPilihan(v, v.kursi, id)}<span>${letak(id) === 'bank' ? 'Bank' : 'Meja'}, ${nilaiAset(id)} Keping</span></button>`)
+        .map((id) => `<button class="cek" data-aset="${esc(id)}" aria-pressed="${S.dipilih.has(id)}">${namaPilihan(v, v.kursi, id)}<span>${letak(id) === 'bank' ? 'Bank' : 'Meja'}, ${nilaiAset(id)} Kong</span></button>`)
         .join('') +
-      `<p class="jumlah">Dipilih ${total} dari ${tagihan} Keping</p>` +
+      `<p class="jumlah">Dipilih ${total} dari ${tagihan} Kong</p>` +
       // Peringatan selalu ada dan hanya disembunyikan, supaya baris lain tidak bergeser saat pilihan berubah.
       `<p class="sub ingat${total < tagihan ? '' : ' sembunyi'}" id="kurang"${total < tagihan ? '' : ' aria-hidden="true"'}>Kurang dari tagihan hanya boleh kalau semua hartamu diserahkan; sisanya menjadi Surat Utang.</p>`
     : habisSurat
@@ -119,7 +119,7 @@ export function lembarPilih(judul: string): void {
   const bank = [...new Set(pasang.map((l) => l.bank).filter((x): x is string => !!x))];
   const lawan = v.aksi ? v.aksi.sasaran[v.aksi.i] : v.kursi;
   const baris = (ids: string[], jenis: string, kini: string | null) =>
-    ids.map((id) => `<button class="cek" data-${jenis}="${esc(id)}" aria-pressed="${kini === id}">${namaPilihan(v, lawan, id)}<span>${nilai(id)} Keping</span></button>`).join('');
+    ids.map((id) => `<button class="cek" data-${jenis}="${esc(id)}" aria-pressed="${kini === id}">${namaPilihan(v, lawan, id)}<span>${nilai(id)} Kong</span></button>`).join('');
   let isi = judul;
   if (prop.length) isi += `<h2>Properti</h2>${baris(prop, 'prop', S.pilihProp)}`;
   if (bank.length) isi += `<h2>Bank</h2>${baris(bank, 'bank', S.pilihBank)}`;
@@ -141,7 +141,7 @@ export function lembarBagi(judul: string): void {
       ? `<span class="ke">ke ${esc(v.pemain[lain[0]].nama)}</span>`
       : `<select data-ke="${esc(id)}" aria-label="Penerima ${esc(kartu(id).nama)}"><option value=""${S.keBagi[id] === undefined ? ' selected' : ''}>Pilih penerima</option>` +
         `${lain.map((i) => `<option value="${i}"${S.keBagi[id] === i ? ' selected' : ''}>${esc(v.pemain[i].nama)}</option>`).join('')}</select>`;
-    isi += `<div class="baris"><button class="cek" style="flex:1" data-simpan="${esc(id)}" aria-pressed="${simpanIni}">${namaPilihan(v, v.kursi, id)}<span>${simpanIni ? 'Disimpan' : `${nilai(id)} Keping`}</span></button>` +
+    isi += `<div class="baris"><button class="cek" style="flex:1" data-simpan="${esc(id)}" aria-pressed="${simpanIni}">${namaPilihan(v, v.kursi, id)}<span>${simpanIni ? 'Disimpan' : `${nilai(id)} Kong`}</span></button>` +
       (simpanIni ? '' : penerima) + '</div>';
   }
   const ke = tujuanBagi();

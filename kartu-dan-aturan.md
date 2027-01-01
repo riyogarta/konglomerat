@@ -4,7 +4,7 @@ Dokumen ini berdiri sendiri dan menjadi acuan untuk mengerjakan gim di Claude Co
 
 - Gim kartu digital di web, 2 sampai 5 pemain, manusia dan bot. Untuk dimainkan sendiri, tidak dijual.
 - Jumlah, nilai, dan cara kerja kartu mengikuti Monopoly Deal No Mercy. Nama, gambar, dan teks kartu dibuat sendiri. Jangan memakai nama, logo, tokoh, desain, atau teks aslinya.
-- Satuan uang: **Keping**.
+- Satuan uang: **Kong**.
 - Nama gim: **Konglomerat**.
 - **Nama semua kartu sudah final dan disetujui pemilik gim** (properti, sewa, dan 14 kartu aksi). Di kode, pisahkan ID kartu dari nama tampilan supaya nama mudah diganti.
 - **Setiap kartu aksi, sewa, dan properti serbaguna punya teks penjelasan singkat di bawah namanya**, supaya pemain baru langsung paham gunanya. Teksnya ditulis sendiri dalam bahasa Indonesia, bukan terjemahan kartu asli. Pakai persis teks di tabel "Teks yang tercetak di kartu" pada akhir bagian 6.
@@ -30,15 +30,15 @@ Lima kartu panduan pada versi fisik diganti layar bantuan. Tiap pemain punya 3 S
 
 | Nilai | Jumlah |
 |---|---|
-| 1 Keping | 4 |
-| 2 Keping | 4 |
-| 3 Keping | 3 |
-| 4 Keping | 3 |
-| 5 Keping | 2 |
-| 10 Keping | 1 |
-| 15 Keping | 1 |
+| 1 Kong | 4 |
+| 2 Kong | 4 |
+| 3 Kong | 3 |
+| 4 Kong | 3 |
+| 5 Kong | 2 |
+| 10 Kong | 1 |
+| 15 Kong | 1 |
 
-Total 18 lembar. Jangan ditambah. (Lembar 20 Keping pernah dibahas hanya sebagai ide untuk versi lain nanti.)
+Total 18 lembar. Jangan ditambah. (Lembar 20 Kong pernah dibahas hanya sebagai ide untuk versi lain nanti.)
 
 ## 3. Properti biasa (28)
 
@@ -46,7 +46,7 @@ Lokasi memakai tempat nyata dari seluruh Indonesia. Nama tempat ditulis besar di
 
 Semua 28 nama lokasi di bawah ini sudah disetujui pemilik gim.
 
-Kolom sewa dibaca menurut jumlah kartu yang dimiliki: 1 / 2 / 3 / 4. Satuan Keping.
+Kolom sewa dibaca menurut jumlah kartu yang dimiliki: 1 / 2 / 3 / 4. Satuan Kong.
 
 | Warna | Set | Nilai bayar | Sewa | Nama lokasi |
 |---|---|---|---|---|
@@ -105,10 +105,10 @@ Pasangan warna untuk Tagih Sewa dan Tagih Sewa Ganda, masing-masing satu kartu: 
 | Rampok | `steal_bank_each` | 3 | 4 | Ambil satu kartu pilihanmu dari bank tiap lawan |
 | Kena Pajak | `strip_bank` | 2 | 5 | Satu lawan menyimpan satu kartu bank, sisanya ia bagikan ke pemain lain sesuai pilihannya |
 | Tukar Paksa | `swap_bank` | 2 | 4 | Tukar seluruh isi bank dengan satu lawan. Bankmu tidak boleh kosong |
-| Palak | `charge_ten` | 3 | 2 | Satu lawan membayar 10 Keping |
+| Palak | `charge_ten` | 3 | 2 | Satu lawan membayar 10 Kong |
 | Utang Paksa | `force_debt` | 3 | 2 | Ambil satu Surat Utang milik satu lawan |
 | Razia | `steal_hand_type` | 3 | 5 | Pilih satu lawan dan satu jenis (properti, uang, atau aksi). Semua kartu jenis itu di tangannya pindah ke tanganmu |
-| Renovasi | `rent_booster` | 3 | 3 | Pasang pada properti atau kelompok warna milikmu, sewa +5 Keping. Set tidak harus lengkap. Maksimal satu per warna untuk tiap pemain (7.9) |
+| Renovasi | `rent_booster` | 3 | 3 | Pasang pada properti atau kelompok warna milikmu, sewa +5 Kong. Set tidak harus lengkap. Maksimal satu per warna untuk tiap pemain (7.9) |
 | Cangkul | `draw_to_seven` | 4 | 1 | Ambil kartu sampai tanganmu berisi 7 |
 | Giliran Lagi | `extra_turn` | 3 | 1 | Langsung mulai giliran baru, letakkan sampai 3 kartu (rincian di 7.11) |
 | Tidak! | `block` | 5 | 4 | Batalkan aksi yang mengenai dirimu, juga di luar giliran. Bisa dibalas dengan kartu Tidak! lain |
@@ -121,7 +121,7 @@ Kartu buatan sendiri yang tidak ada di gim acuan. **Bukan bagian dari dek dasar.
 |---|---|---|---|---|
 | Masuk Penjara | `jail` | 2 | 3 | Pilih satu lawan. Ia kehilangan satu giliran. |
 | Operasi Tangkap Tangan | `sting` | 2 | 5 | Pilih lawan yang punya dua set lengkap dan uang di bank. Semua hartanya hasil korupsi! Properti, bank, dan kartu di tangannya dibuang. Ia juga kehilangan satu giliran. |
-| Ulang Tahun | `birthday` | 3 | 3 | Setiap lawan memberimu 3 Keping. Kalau ia punya satu set lengkap, 6 Keping. Dua set lengkap, 9 Keping. Ditambah satu kartu dari banknya, ia yang memilih. |
+| Ulang Tahun | `birthday` | 3 | 3 | Setiap lawan memberimu 3 Kong. Kalau ia punya satu set lengkap, 6 Kong. Dua set lengkap, 9 Kong. Ditambah satu kartu dari banknya, ia yang memilih. |
 | Peninjauan Kembali | `rewind` | 2 | 4 | Pilih satu aksi dalam putaran terakhir. Semua kembali seperti sebelum aksi itu dimainkan. |
 | Inflasi | `inflation` | 1 | Tidak bisa disimpan | Setiap lawan kehilangan satu properti dan satu kartu dari banknya, kamu yang memilih. Semuanya kembali ke dek, lalu dikocok. |
 
@@ -145,12 +145,12 @@ Rinciannya di 7.13. Kartu Tidak! hanya punya satu versi: kalimat "Kecuali Inflas
 | Rampok | Ambil satu kartu pilihanmu dari bank setiap lawan. |
 | Kena Pajak | Pilih satu lawan. Ia hanya boleh menyimpan satu kartu di banknya, sisanya wajib ia bagikan ke pemain lain. |
 | Tukar Paksa | Pilih satu lawan. Tukar seluruh isi bankmu dengan seluruh isi banknya. Bankmu tidak boleh kosong. |
-| Palak | Pilih satu lawan. Ia harus membayarmu 10 Keping. |
+| Palak | Pilih satu lawan. Ia harus membayarmu 10 Kong. |
 | Utang Paksa | Pilih satu lawan. Ambil satu Surat Utang miliknya. Di gilirannya nanti, ia wajib menebusnya dengan satu kartu dari tangannya. |
 | Razia | Pilih satu lawan dan satu jenis kartu: properti, uang, atau aksi. Ambil semua kartu jenis itu dari tangannya. |
 | Cangkul | Ambil kartu dari dek sampai tanganmu berisi 7 kartu. |
 | Giliran Lagi | Giliranmu lagi. Letakkan sampai 3 kartu. |
-| Renovasi | Pasang di salah satu kelompok propertimu. Sewanya naik 5 Keping. Satu warna hanya boleh satu Renovasi. |
+| Renovasi | Pasang di salah satu kelompok propertimu. Sewanya naik 5 Kong. Satu warna hanya boleh satu Renovasi. |
 
 ## 7. Aturan main
 
@@ -258,7 +258,7 @@ Yang tidak dihitung: memakai kartu Tidak! atau Peninjauan Kembali pada giliran o
 - Kalau punya dua kelompok sewarna, sewa selalu dihitung dari kelompok dengan sewa tertinggi, termasuk tambahan Renovasi. Pemain tidak memilih kelompoknya.
 - Satu pemain hanya boleh punya satu Renovasi per warna, juga kalau warna itu terdiri dari dua kelompok. Set tidak harus lengkap, dan semua warna boleh, termasuk Bandara dan Layanan.
 - Renovasi di satu warna menempel pada set lengkap warna itu. Kalau belum ada set lengkap, pada kelompok yang ada. Set lengkap yang masih utuh tidak dibongkar saat kartu warna itu disusun ulang (7.8), dan Renovasi tetap di set yang ditempelinya. Kalau ada dua set lengkap sewarna, Renovasi menempel pada salah satunya, sewanya sama. Kalau set yang ditempeli Renovasi pecah dan masih ada set lengkap lain sewarna, Renovasi pindah ke set itu.
-- Renovasi menambah sewa 5 Keping. Untuk sewa ganda: tambah 5 dulu, baru dikali dua. Contoh: Hijau lengkap dengan Renovasi = (7 + 5) x 2 = 24.
+- Renovasi menambah sewa 5 Kong. Untuk sewa ganda: tambah 5 dulu, baru dikali dua. Contoh: Hijau lengkap dengan Renovasi = (7 + 5) x 2 = 24.
 - Renovasi tidak bisa dipindah sendiri, dan tidak bisa dipilih langsung oleh kartu pengambil properti. Ia hanya ikut properti yang ditempelinya:
 
 | Kejadian | Renovasi |
@@ -270,9 +270,9 @@ Yang tidak dihitung: memakai kartu Tidak! atau Peninjauan Kembali pada giliran o
 | Sita Aset | Ikut salah satu properti yang dilepas dari kelompoknya, korban memilih yang mana. Kalau kelompok itu tidak melepas apa pun, Renovasi tetap |
 | Inflasi mengambil satu-satunya properti di kelompok itu | Ikut kembali ke dek |
 
-- Kalau penerima sudah punya Renovasi di warna yang sama, Renovasi yang baru datang masuk bank penerima, senilai 3 Keping. Ini juga berlaku kalau set yang direbut menjadi kelompok kedua: satu pemain hanya boleh punya satu Renovasi per warna.
-- Renovasi yang terpasang boleh dipakai membayar senilai 3 Keping, lalu masuk bank penerima.
-- Kalau Renovasi ikut pindah karena properti terakhir di kelompoknya dibayarkan, Renovasi itu ikut dihitung 3 Keping dalam pembayaran.
+- Kalau penerima sudah punya Renovasi di warna yang sama, Renovasi yang baru datang masuk bank penerima, senilai 3 Kong. Ini juga berlaku kalau set yang direbut menjadi kelompok kedua: satu pemain hanya boleh punya satu Renovasi per warna.
+- Renovasi yang terpasang boleh dipakai membayar senilai 3 Kong, lalu masuk bank penerima.
+- Kalau Renovasi ikut pindah karena properti terakhir di kelompoknya dibayarkan, Renovasi itu ikut dihitung 3 Kong dalam pembayaran.
 
 ### 7.10 Kartu Tidak!
 
@@ -329,7 +329,7 @@ Hanya berlaku kalau opsi Kartu Tambahan aktif. Untuk Razia, semuanya dihitung se
 
 **Ulang Tahun**
 
-- Tagihan tiap lawan dihitung dari set lengkap miliknya saat kartu dimainkan: belum ada 3 Keping, satu set 6 Keping, dua set 9 Keping. Dibayar menurut 7.5, termasuk Surat Utang kalau tidak cukup.
+- Tagihan tiap lawan dihitung dari set lengkap miliknya saat kartu dimainkan: belum ada 3 Kong, satu set 6 Kong, dua set 9 Kong. Dibayar menurut 7.5, termasuk Surat Utang kalau tidak cukup.
 - Setelah membayar, tiap lawan menambah satu kartu dari banknya, dipilih oleh lawan itu sendiri. Kalau banknya kosong, tambahan ini dilewati dan tidak menjadi utang.
 - Bisa ditolak dengan Tidak!, hanya untuk pemakainya. Penolakan berlaku untuk tagihan dan tambahannya.
 
@@ -417,7 +417,7 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 - Isinya ringkasan aturan bagian 7 dalam bahasa sederhana, dan daftar semua kartu beserta keterangannya. Contoh lengkapnya ada di `mockup-meja.html` (tombol Aturan Main): per bagian, bisa dibuka dan ditutup. Pakai isi itu, dan sesuaikan dengan opsi yang aktif.
 - Tiap kartu juga bisa diketuk untuk melihat penjelasan lengkapnya.
 - Membukanya tidak menghentikan permainan pemain lain.
-- Bagian Sewa dan Renovasi memakai kalimat: "Renovasi menambah sewa 5 Keping. Satu warna hanya boleh punya satu."
+- Bagian Sewa dan Renovasi memakai kalimat: "Renovasi menambah sewa 5 Kong. Satu warna hanya boleh punya satu."
 
 ## 9. Tampilan
 
@@ -465,7 +465,7 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 
 - Jumlah per jenis kartu: Geeky Hobbies dan Official Game Rules, keduanya sama.
 - Nilai bank, sewa, dan pasangan warna: spesifikasi proyek cozycommons/cc (merujuk lembar aturan Hasbro G3071, foto kartu, dan video kartu), sama persis dengan katalog proyek EricCora/monopolyDeal.
-- Pecahan uang: cozycommons/cc (menghitung dari video kartu) dan aturan Stealr No Mercy sama-sama 4/4/3/3/2/1/1. EricCora mencatat 1 Keping lima lembar dan 4 Keping dua lembar, yang disebut keliru oleh cozycommons/cc.
+- Pecahan uang: cozycommons/cc (menghitung dari video kartu) dan aturan Stealr No Mercy sama-sama 4/4/3/3/2/1/1. EricCora mencatat 1 Kong lima lembar dan 4 Kong dua lembar, yang disebut keliru oleh cozycommons/cc.
 
 ## 12. Belum diputuskan
 
@@ -479,7 +479,7 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 2. Batas Renovasi satu per warna untuk tiap pemain (6, 7.9).
 3. Penggabungan dua kelompok sewarna yang belum lengkap (7.8).
 4. ~~Pilihan kelompok saat menagih sewa (7.9).~~ Diganti: sewa selalu dari kelompok dengan sewa tertinggi (lihat di bawah).
-5. Renovasi yang ikut pindah saat membayar dihitung 3 Keping (7.9).
+5. Renovasi yang ikut pindah saat membayar dihitung 3 Kong (7.9).
 6. Inflasi dan Renovasi (7.9, 7.13).
 7. Inflasi terbuang lewat Operasi Tangkap Tangan (7.13).
 8. Tidak! dan Peninjauan Kembali dari pelunasan wajib masuk bank (7.6).
@@ -503,7 +503,7 @@ Diputuskan sendiri karena sudah tersirat dari aturan yang ada:
 5. PK boleh memilih aksi yang sudah ditangkis (7.13). ~~Semua pemain ditanya saat PK dimainkan.~~ Dibatalkan, lihat di bawah.
 6. Razia boleh memilih jenis yang ternyata tidak ada (7.11).
 7. Tulisan "Isi bot" dan "sekarang dimainkan bot" boleh dipakai (8).
-8. Tulisan kartu Renovasi menjadi "Pasang di salah satu kelompok propertimu. Sewanya naik 5 Keping. Satu warna hanya boleh satu Renovasi." Halaman Aturan Main memakai kalimat yang searti: "Renovasi menambah sewa 5 Keping. Satu warna hanya boleh punya satu." Mockup `mockup-kartu.html` dan `mockup-meja.html` ikut disesuaikan (6, 8).
+8. Tulisan kartu Renovasi menjadi "Pasang di salah satu kelompok propertimu. Sewanya naik 5 Kong. Satu warna hanya boleh satu Renovasi." Halaman Aturan Main memakai kalimat yang searti: "Renovasi menambah sewa 5 Kong. Satu warna hanya boleh punya satu." Mockup `mockup-kartu.html` dan `mockup-meja.html` ikut disesuaikan (6, 8).
 
 Diputuskan sendiri karena sudah tersirat dari aturan yang ada (setelah tahap 1):
 

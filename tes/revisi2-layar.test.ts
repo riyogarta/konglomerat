@@ -59,7 +59,7 @@ function keadaanBuang(): Keadaan {
   return h;
 }
 
-/** Kursi 1 ditagih sewa Merah 3 Keping oleh kursi 0, bank 2 + 1 Keping (pas, keduanya terpilih di awal). */
+/** Kursi 1 ditagih sewa Merah 3 Kong oleh kursi 0, bank 2 + 1 Kong (pas, keduanya terpilih di awal). */
 function keadaanBayar(): Keadaan {
   let k = siapkan(2);
   taruhMeja(k, 0, 'merah', ['p12', 'p13']);
@@ -168,7 +168,7 @@ describe('3. layar bayar tidak bergeser saat pilihan berubah', () => {
     // Batalkan satu pilihan: total kurang dari tagihan, peringatan tampil di tempat yang sama.
     expect(lembar().querySelectorAll('[aria-pressed="true"][data-aset]')).toHaveLength(2);
     ketuk(lembar().querySelector('[data-aset="u01"]'));
-    expect(lembar().querySelector('.jumlah')!.textContent).toBe('Dipilih 2 dari 3 Keping');
+    expect(lembar().querySelector('.jumlah')!.textContent).toBe('Dipilih 2 dari 3 Kong');
     expect(ingat().classList.contains('sembunyi')).toBe(false);
     expect(urutan()).toBe(awal);
   });

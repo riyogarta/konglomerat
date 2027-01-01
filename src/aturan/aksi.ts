@@ -147,7 +147,7 @@ export function mulaiAksi(k: Keadaan, s: number, id: string, p: ParamAksi, lunas
   k.aksi = x;
   if (x.jenis === 'sewa') {
     const jml = Object.values(x.tagihan)[0] ?? 0;
-    k.log.push(`@${s} menagih sewa ${INFO_WARNA[x.warna!].nama}${x.ganda ? ' ganda' : ''} ${jml} Keping.`);
+    k.log.push(`@${s} menagih sewa ${INFO_WARNA[x.warna!].nama}${x.ganda ? ' ganda' : ''} ${jml} Kong.`);
   } else k.log.push(`@${s} memainkan ${kartu(id).nama}.`);
   proses(k);
 }

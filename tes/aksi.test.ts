@@ -166,7 +166,7 @@ describe('7.7 mengambil dari lawan', () => {
     expect(ditolak(k, 0, { jenis: 'main', kartu: 'a23', sasaran: 1 })).toBe('Lawan itu sudah tidak memegang Surat Utang miliknya.');
   });
 
-  it('Palak menagih 10 Keping dari satu lawan', () => {
+  it('Palak menagih 10 Kong dari satu lawan', () => {
     let k = siapkan(3);
     bank(k, 2, ['u17']);
     tangan(k, 0, ['a19']);

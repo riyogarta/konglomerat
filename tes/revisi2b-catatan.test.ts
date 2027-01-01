@@ -48,7 +48,7 @@ async function pasang(k: Keadaan, kursi = 0): Promise<Sumber> {
 const lembar = () => document.getElementById('lembar')!;
 const bacaCss = (f: string) => readFileSync(join(__dirname, '../src/tampilan/web', f), 'utf8');
 
-/** Kursi 0 menagih sewa Merah (2 kartu, 3 Keping) kepada kursi 1. */
+/** Kursi 0 menagih sewa Merah (2 kartu, 3 Kong) kepada kursi 1. */
 function tagihMerah(susun: (k: Keadaan) => void): Keadaan {
   const k0 = siapkan(2);
   k0.pemain[1].nama = 'Li Kasbon';
@@ -59,25 +59,25 @@ function tagihMerah(susun: (k: Keadaan) => void): Keadaan {
 }
 
 describe('17. pembayaran dengan properti menyebut nama propertinya', () => {
-  it('"Jam Gadang dan 2 Keping dari @1"', () => {
+  it('"Jam Gadang dan 2 Kong dari @1"', () => {
     let k = tagihMerah((k) => {
       taruhMeja(k, 1, 'merah', ['p14']);
       bank(k, 1, ['u05']);
     });
     k = jalan(k, 1, { jenis: 'bayar', kartu: ['p14', 'u05'] });
-    expect(k.log.at(-1)).toBe('@0 menerima sewa: Benteng Rotterdam dan 2 Keping dari @1.');
+    expect(k.log.at(-1)).toBe('@0 menerima sewa: Benteng Rotterdam dan 2 Kong dari @1.');
   });
 
-  it('hanya properti: tanpa Keping; Renovasi yang ikut pindah disebut', () => {
+  it('hanya properti: tanpa Kong; Renovasi yang ikut pindah disebut', () => {
     let k = tagihMerah((k) => taruhMeja(k, 1, 'cokelat', ['p01'], 'a28'));
     k = jalan(k, 1, { jenis: 'bayar', kartu: ['p01'] });
     expect(k.log.at(-1)).toBe('@0 menerima sewa: Gang Kelinci dan Renovasi dari @1.');
   });
 
-  it('hanya bank: tetap ditulis sebagai Keping', () => {
+  it('hanya bank: tetap ditulis sebagai Kong', () => {
     let k = tagihMerah((k) => bank(k, 1, ['u12']));
     k = jalan(k, 1, { jenis: 'bayar', kartu: ['u12'] });
-    expect(k.log.at(-1)).toBe('@0 menerima sewa: 4 Keping dari @1.');
+    expect(k.log.at(-1)).toBe('@0 menerima sewa: 4 Kong dari @1.');
   });
 });
 

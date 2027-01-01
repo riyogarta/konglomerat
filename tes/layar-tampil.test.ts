@@ -125,9 +125,9 @@ describe('8 catatan langkah', () => {
     let k = jalan(k0, 1, { jenis: 'main', kartu: 'a12' });
     k = jalan(k, 1, { jenis: 'pilih', properti: null, bank: 'u12' });
     k = jalan(k, 1, { jenis: 'pilih', properti: null, bank: 'u05' });
-    expect(k.log.at(-1)).toBe('@1 merampok: 4 Keping dari @2, 2 Keping dari @0.');
+    expect(k.log.at(-1)).toBe('@1 merampok: 4 Kong dari @2, 2 Kong dari @0.');
     await pasang(k);
-    expect(document.querySelector('#jalan .baru')!.textContent).toBe('B merampok: 4 Keping dari C, 2 Keping dari kamu.');
+    expect(document.querySelector('#jalan .baru')!.textContent).toBe('B merampok: 4 Kong dari C, 2 Kong dari kamu.');
   });
 
   it('sewa mencatat pembayaran tiap sasaran', () => {
@@ -138,7 +138,7 @@ describe('8 catatan langkah', () => {
     let k = jalan(k0, 0, { jenis: 'main', kartu: 's03', warna: 'merah' });
     // Kursi 2 tanpa harta dan tanpa Tidak!: langsung Surat Utang, tanpa ditanya.
     k = jalan(k, 1, { jenis: 'bayar', kartu: ['u05'] });
-    expect(k.log.at(-1)).toBe('@0 menerima sewa: 2 Keping dari @1, Surat Utang dari @2.');
+    expect(k.log.at(-1)).toBe('@0 menerima sewa: 2 Kong dari @1, Surat Utang dari @2.');
   });
 
   it('Razia hanya menyebut jumlah kartu, bukan isinya', () => {

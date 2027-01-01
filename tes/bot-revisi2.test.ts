@@ -10,7 +10,7 @@ import { terapkan } from '../src/aturan/terapkan.js';
 import type { Keadaan } from '../src/aturan/keadaan.js';
 import type { Langkah } from '../src/aturan/langkah.js';
 
-// u01 1 Keping, u05 2 Keping, u12 4 Keping, u16 5 Keping, u18 15 Keping, s01 Tagih Sewa cokelat/biru muda,
+// u01 1 Kong, u05 2 Kong, u12 4 Kong, u16 5 Kong, u18 15 Kong, s01 Tagih Sewa cokelat/biru muda,
 // a19 Palak, a31 Cangkul, a10 Sita Aset, a15 Kena Pajak.
 const pilih = (k: Keadaan, s: number, b = 1): Langkah => pilihLangkah(pandangan(k, s), langkahSah(k, s), b)[0];
 

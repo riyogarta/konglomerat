@@ -144,7 +144,7 @@ describe('9. incaran disebut saat ditanya soal Tidak!', () => {
     const k = jalan(k0, 1, { jenis: 'main', kartu: 'a25', sasaran: 0, jenisTangan: 'uang' });
     const j = judulTanya(pandangan(k, 0));
     expect(j).toContain('B mengincar semua kartu uang di tanganmu.');
-    expect(j).not.toContain('10 Keping');
+    expect(j).not.toContain('10 Kong');
   });
 
   /** Kursi 1 memainkan kartuAksi kepada kursi 0 yang punya Tidak!; judul pertanyaan untuk kursi 0. */
@@ -169,7 +169,7 @@ describe('9. incaran disebut saat ditanya soal Tidak!', () => {
       bank(k, 0, ['u17']);
       bank(k, 1, ['u01']);
       return {};
-    })).toBe('B memainkan Tukar Paksa kepadamu. B ingin menukar bankmu (10 Keping) dengan bank B (1 Keping).');
+    })).toBe('B memainkan Tukar Paksa kepadamu. B ingin menukar bankmu (10 Kong) dengan bank B (1 Kong).');
   });
 
   it('Masuk Penjara, Operasi Tangkap Tangan, Utang Paksa, Sita Aset, Kena Pajak', () => {
@@ -192,7 +192,7 @@ describe('9. incaran disebut saat ditanya soal Tidak!', () => {
     tangan(k0, 1, ['s03']);
     k0.giliran = 1;
     const k = jalan(k0, 1, { jenis: 'main', kartu: 's03', warna: 'merah' });
-    expect(judulTanya(pandangan(k, 0))).toBe('B menagihmu 3 Keping, sewa Merah, lewat Tagih Sewa.');
+    expect(judulTanya(pandangan(k, 0))).toBe('B menagihmu 3 Kong, sewa Merah, lewat Tagih Sewa.');
   });
 
   it('pelaku yang ditanya membalas Tidak! melihat incarannya sendiri', () => {

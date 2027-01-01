@@ -95,15 +95,15 @@ export const TEKS = {
   steal_bank_each: 'Ambil satu kartu pilihanmu dari bank setiap lawan.',
   strip_bank: 'Pilih satu lawan. Ia hanya boleh menyimpan satu kartu di banknya, sisanya wajib ia bagikan ke pemain lain.',
   swap_bank: 'Pilih satu lawan. Tukar seluruh isi bankmu dengan seluruh isi banknya. Bankmu tidak boleh kosong.',
-  charge_ten: 'Pilih satu lawan. Ia harus membayarmu 10 Keping.',
+  charge_ten: 'Pilih satu lawan. Ia harus membayarmu 10 Kong.',
   force_debt: 'Pilih satu lawan. Ambil satu Surat Utang miliknya. Di gilirannya nanti, ia wajib menebusnya dengan satu kartu dari tangannya.',
   steal_hand_type: 'Pilih satu lawan dan satu jenis kartu: properti, uang, atau aksi. Ambil semua kartu jenis itu dari tangannya.',
   draw_to_seven: 'Ambil kartu dari dek sampai tanganmu berisi 7 kartu.',
   extra_turn: 'Giliranmu lagi. Letakkan sampai 3 kartu.',
-  rent_booster: 'Pasang di salah satu kelompok propertimu. Sewanya naik 5 Keping. Satu warna hanya boleh satu Renovasi.',
+  rent_booster: 'Pasang di salah satu kelompok propertimu. Sewanya naik 5 Kong. Satu warna hanya boleh satu Renovasi.',
   jail: 'Pilih satu lawan. Ia kehilangan satu giliran.',
   sting: 'Pilih lawan yang punya dua set lengkap dan uang di bank. Semua hartanya hasil korupsi! Properti, bank, dan kartu di tangannya dibuang. Ia juga kehilangan satu giliran.',
-  birthday: 'Setiap lawan memberimu 3 Keping. Kalau ia punya satu set lengkap, 6 Keping. Dua set lengkap, 9 Keping. Ditambah satu kartu dari banknya, ia yang memilih.',
+  birthday: 'Setiap lawan memberimu 3 Kong. Kalau ia punya satu set lengkap, 6 Kong. Dua set lengkap, 9 Kong. Ditambah satu kartu dari banknya, ia yang memilih.',
   rewind: 'Pilih satu aksi dalam putaran terakhir. Semua kembali seperti sebelum aksi itu dimainkan.',
   inflation: 'Setiap lawan kehilangan satu properti dan satu kartu dari banknya, kamu yang memilih. Semuanya kembali ke dek, lalu dikocok.',
 } as const;
@@ -197,7 +197,7 @@ function bangunDekDasar(): Kartu[] {
   const id = (awalan: string, n: number) => `${awalan}${String(n).padStart(2, '0')}`;
   let n = 0;
   for (const [nilai, jumlah] of UANG)
-    for (let i = 0; i < jumlah; i++) d.push({ id: id('u', ++n), jenis: 'uang', nama: `${nilai} Keping`, nilai });
+    for (let i = 0; i < jumlah; i++) d.push({ id: id('u', ++n), jenis: 'uang', nama: `${nilai} Kong`, nilai });
   n = 0;
   for (const [warna, nilai, daftar] of PROPERTI)
     for (const [nama, kota] of daftar) d.push({ id: id('p', ++n), jenis: 'properti', nama, kota, warna, nilai });

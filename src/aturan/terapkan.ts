@@ -67,7 +67,7 @@ function jalankan(k: Keadaan, s: number, l: Langkah): void {
       p.bank.push(l.kartu);
       k.diletakkan++;
       const cb = kartu(l.kartu);
-      k.log.push(cb.jenis === 'uang' ? `@${s} menyimpan ${cb.nama} di bank.` : `@${s} menyimpan ${cb.nama} di bank sebagai ${cb.nilai} Keping.`);
+      k.log.push(cb.jenis === 'uang' ? `@${s} menyimpan ${cb.nama} di bank.` : `@${s} menyimpan ${cb.nama} di bank sebagai ${cb.nilai} Kong.`);
       return;
     }
     case 'properti': {
@@ -263,8 +263,8 @@ function jalankan(k: Keadaan, s: number, l: Langkah): void {
         cekTujuan(lepas);
         p.bank = [l.simpan];
         for (const id of lepas) k.pemain[l.ke[id]].bank.push(id);
-        catat(x, `@${s} menyimpan ${nilaiKartu(l.simpan)} Keping`);
-        for (const id of lepas) catat(x, `${nilaiKartu(id)} Keping ke @${l.ke[id]}`);
+        catat(x, `@${s} menyimpan ${nilaiKartu(l.simpan)} Kong`);
+        for (const id of lepas) catat(x, `${nilaiKartu(id)} Kong ke @${l.ke[id]}`);
       } else {
         const prop = propertiMeja(k, s);
         if (!prop.includes(l.simpan)) tolak('Pilih satu properti yang kamu simpan.');
@@ -297,7 +297,7 @@ function jalankan(k: Keadaan, s: number, l: Langkah): void {
       if (i < 0) tolak('Pilih satu kartu dari bankmu.');
       p.bank.splice(i, 1);
       k.pemain[k.aksi!.pelaku].bank.push(l.kartu);
-      catat(k.aksi!, `kado ${nilaiKartu(l.kartu)} Keping dari @${s}`);
+      catat(k.aksi!, `kado ${nilaiKartu(l.kartu)} Kong dari @${s}`);
       sasaranSelesai(k);
       return;
     }

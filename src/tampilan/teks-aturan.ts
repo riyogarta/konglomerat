@@ -54,7 +54,7 @@ export const ATURAN_MAIN: [string, string[]][] = [
   [
    "Besar sewa tergantung jumlah kartu di satu warna. Ketuk kelompok propertimu untuk melihatnya.",
    "Tagih Sewa berlaku untuk semua lawan. Kamu harus punya minimal satu kartu warna itu.",
-   "Renovasi menambah sewa 5 Keping. Satu warna hanya boleh punya satu.",
+   "Renovasi menambah sewa 5 Kong. Satu warna hanya boleh punya satu.",
    "Pada Tagih Sewa Ganda, tambahan Renovasi dihitung dulu, baru dikali dua."
   ]
  ],
@@ -135,7 +135,7 @@ export const ARTI_KARTU: [string, string][] = [
  ],
  [
   "Palak",
-  "Pilih satu lawan. Ia harus membayarmu 10 Keping."
+  "Pilih satu lawan. Ia harus membayarmu 10 Kong."
  ],
  [
   "Utang Paksa",
@@ -155,7 +155,7 @@ export const ARTI_KARTU: [string, string][] = [
  ],
  [
   "Renovasi",
-  "Pasang di salah satu kelompok propertimu. Sewanya naik 5 Keping. Satu warna hanya boleh satu Renovasi."
+  "Pasang di salah satu kelompok propertimu. Sewanya naik 5 Kong. Satu warna hanya boleh satu Renovasi."
  ]
 ];
 
@@ -170,7 +170,7 @@ export const KARTU_TAMBAHAN: [string, string][] = [
  ],
  [
   "Ulang Tahun",
-  "Setiap lawan memberimu 3 Keping. Kalau ia punya satu set lengkap, 6 Keping. Dua set lengkap, 9 Keping. Ditambah satu kartu dari banknya, ia yang memilih."
+  "Setiap lawan memberimu 3 Kong. Kalau ia punya satu set lengkap, 6 Kong. Dua set lengkap, 9 Kong. Ditambah satu kartu dari banknya, ia yang memilih."
  ],
  [
   "Peninjauan Kembali",

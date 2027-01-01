@@ -11,7 +11,7 @@ export interface Aset {
   nilai: number;
 }
 
-/** Renovasi yang terpasang dihitung 3 Keping saat dipakai membayar (7.9). */
+/** Renovasi yang terpasang dihitung 3 Kong saat dipakai membayar (7.9). */
 export const NILAI_RENOVASI = 3;
 
 /** Semua kartu yang boleh dipakai membayar: bank, properti di meja (kecuali Properti Bebas), Renovasi terpasang. */
@@ -31,7 +31,7 @@ export function totalAset(k: Keadaan, s: number): number {
 
 /**
  * Nilai sebuah pilihan. Renovasi yang ikut pindah karena seluruh kartu kelompoknya
- * dibayarkan ikut dihitung 3 Keping (7.9).
+ * dibayarkan ikut dihitung 3 Kong (7.9).
  */
 export function nilaiPilihan(k: Keadaan, s: number, pilihan: string[]): number {
   const aset = new Map(asetBayar(k, s).map((a) => [a.id, a]));
@@ -45,7 +45,7 @@ export function nilaiPilihan(k: Keadaan, s: number, pilihan: string[]): number {
 
 /**
  * Rincian pembayaran untuk catatan (Revisi 2 nomor 17): nama properti yang dibayarkan, Renovasi,
- * lalu jumlah Keping dari bank, misalnya "Jam Gadang dan 2 Keping". Dihitung sebelum kartu pindah.
+ * lalu jumlah Kong dari bank, misalnya "Jam Gadang dan 2 Kong". Dihitung sebelum kartu pindah.
  */
 export function rincianBayar(k: Keadaan, s: number, pilihan: string[]): string {
   const p = k.pemain[s];
@@ -59,7 +59,7 @@ export function rincianBayar(k: Keadaan, s: number, pilihan: string[]): string {
   }
   if (reno) bagian.push(reno > 1 ? `${reno} Renovasi` : 'Renovasi');
   const bank = p.bank.filter((id) => dipilih.has(id)).reduce((a, id) => a + nilaiKartu(id), 0);
-  if (bank > 0) bagian.push(`${bank} Keping`);
+  if (bank > 0) bagian.push(`${bank} Kong`);
   return bagian.length > 1 ? `${bagian.slice(0, -1).join(', ')} dan ${bagian[bagian.length - 1]}` : bagian[0] ?? '';
 }
 
@@ -76,7 +76,7 @@ export function cekPilihanBayar(k: Keadaan, s: number, tagihan: number, pilihan:
   }
   if (nilaiPilihan(k, s, pilihan) >= tagihan) return null;
   if (pilihan.length === aset.length) return null; // Semua diserahkan, sisanya menjadi Surat Utang.
-  return `Pembayaranmu kurang. Tagihannya ${tagihan} Keping.`;
+  return `Pembayaranmu kurang. Tagihannya ${tagihan} Kong.`;
 }
 
 /**

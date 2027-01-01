@@ -170,7 +170,7 @@ export function labelLangkah(v: Pandangan, l: Langkah): string {
   switch (l.jenis) {
     case 'bank': {
       const c = kartu(l.kartu);
-      return `Simpan ke bank, ${c.nilai ?? 0} Keping`;
+      return `Simpan ke bank, ${c.nilai ?? 0} Kong`;
     }
     case 'properti': {
       const c = kartu(l.kartu);
@@ -218,7 +218,7 @@ function labelAksi(v: Pandangan, id: string, p: { sasaran?: number; warna?: Warn
   const nama = (s: number) => v.pemain[s]?.nama ?? '?';
   if (c.jenis === 'sewa' && p.warna) {
     const n = sewaWarna(v, p.warna) * (c.ganda ? 2 : 1);
-    return `Tagih ${nw(p.warna)}${punyaku(v, p.warna)}: ${n} Keping`;
+    return `Tagih ${nw(p.warna)}${punyaku(v, p.warna)}: ${n} Kong`;
   }
   if (p.kelompok !== undefined && p.sasaran !== undefined) {
     const g = v.pemain[p.sasaran]?.meja.find((x) => x.id === p.kelompok);
@@ -286,11 +286,11 @@ export function incaran(v: Pandangan, x: PandanganAksi): string {
   const keping = (ids: string[]) => ids.reduce((a, id) => a + (kartu(id).nilai ?? 0), 0);
   switch (x.jenis) {
     case 'sewa':
-      return `${siapa} menagih sewa ${nw(x.warna!)}${x.ganda ? ' ganda' : ''} ${x.tagihan[String(t)] ?? 0} Keping.`;
+      return `${siapa} menagih sewa ${nw(x.warna!)}${x.ganda ? ' ganda' : ''} ${x.tagihan[String(t)] ?? 0} Kong.`;
     case 'charge_ten':
-      return `${siapa} menagih 10 Keping.`;
+      return `${siapa} menagih 10 Kong.`;
     case 'birthday':
-      return `${siapa} menagih ${x.tagihan[String(t)] ?? 0} Keping dan satu kartu dari bank.`;
+      return `${siapa} menagih ${x.tagihan[String(t)] ?? 0} Kong dan satu kartu dari bank.`;
     case 'steal_color': {
       const n = q ? q.meja.filter((g) => g.warna === x.warna).reduce((a, g) => a + g.kartu.length, 0) : 0;
       return `${siapa} mengincar properti ${nw(x.warna!)} ${aku ? 'milikmu' : `milik ${namaT}`}${n ? ` (${n} kartu)` : ''}.`;
@@ -303,7 +303,7 @@ export function incaran(v: Pandangan, x: PandanganAksi): string {
     case 'steal_one_each':
       return x.pilihProperti ? `${siapa} mengincar ${kartu(x.pilihProperti).nama} ${aku ? 'milikmu' : `milik ${namaT}`}.` : `${siapa} mengincar satu properti ${aku ? 'milikmu' : `milik ${namaT}`}.`;
     case 'steal_bank_each':
-      return x.pilihBank ? `${siapa} mengincar ${kartu(x.pilihBank).nilai ?? 0} Keping dari ${punya('bank')}.` : `${siapa} mengincar satu kartu dari ${punya('bank')}.`;
+      return x.pilihBank ? `${siapa} mengincar ${kartu(x.pilihBank).nilai ?? 0} Kong dari ${punya('bank')}.` : `${siapa} mengincar satu kartu dari ${punya('bank')}.`;
     case 'steal_hand_type':
       return `${siapa} mengincar semua kartu ${JENIS_TANGAN[x.jenisTangan ?? ''] ?? x.jenisTangan} di ${punya('tangan')}.`;
     case 'strip_properties':
@@ -312,7 +312,7 @@ export function incaran(v: Pandangan, x: PandanganAksi): string {
       return `${siapa} memajaki ${punya('bank')}: hanya satu kartu yang boleh disimpan, sisanya dibagikan.`;
     case 'swap_bank': {
       const a = v.pemain[x.pelaku];
-      return `${siapa} ingin menukar ${punya('bank')} (${keping(q?.bank ?? [])} Keping) dengan ${aku ? `bank ${a?.nama ?? '?'}` : 'bankmu'} (${keping(a?.bank ?? [])} Keping).`;
+      return `${siapa} ingin menukar ${punya('bank')} (${keping(q?.bank ?? [])} Kong) dengan ${aku ? `bank ${a?.nama ?? '?'}` : 'bankmu'} (${keping(a?.bank ?? [])} Kong).`;
     }
     case 'force_debt':
       return `${siapa} mengincar satu Surat Utang ${aku ? 'milikmu' : `milik ${namaT}`}.`;
@@ -344,7 +344,7 @@ export function judulTanya(v: Pandangan): string {
     case 'bayar': {
       const n = x?.tagihan[String(v.kursi)] ?? 0;
       const sewa = x?.jenis === 'sewa' && x.warna ? `, sewa ${nw(x.warna)}${x.ganda ? ' ganda' : ''},` : '';
-      return `${nama(x?.pelaku)} menagihmu ${n} Keping${sewa} lewat ${namaKartu}.`;
+      return `${nama(x?.pelaku)} menagihmu ${n} Kong${sewa} lewat ${namaKartu}.`;
     }
     case 'pilih':
       return x?.jenis === 'inflation'

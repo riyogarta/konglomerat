@@ -60,7 +60,7 @@ Kerjakan bertahap. Di akhir tiap tahap, jalankan semua tes, laporkan hasilnya, l
 ## Gaya bahasa
 
 - Semua tulisan di layar memakai bahasa Indonesia yang wajar dan singkat.
-- Satuan uangnya **Keping**.
+- Satuan uangnya **Kong**.
 - Jangan memakai kata "jatah". Pakai "meletakkan kartu".
 - Jangan memakai tanda pisah panjang di tulisan mana pun.
 - Bicaralah dengan pemilik gim dalam bahasa Indonesia.

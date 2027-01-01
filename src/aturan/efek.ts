@@ -126,7 +126,7 @@ export function catat(x: AksiBerjalan, t: string): void {
 
 /** Hasil satu pembayaran tagihan. */
 export function catatBayar(x: AksiBerjalan, s: number, nilai: number, surat: boolean, rincian = ''): void {
-  if (nilai > 0) catat(x, `${rincian || `${nilai} Keping`} dari @${s}`);
+  if (nilai > 0) catat(x, `${rincian || `${nilai} Kong`} dari @${s}`);
   if (surat) catat(x, `Surat Utang dari @${s}`);
   if (nilai <= 0 && !surat) catat(x, `@${s} tidak bisa membayar`);
 }
@@ -148,7 +148,7 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
         const surat = lakukanBayar(k, s, a, tagihan, []);
         catatBayar(x, s, 0, surat);
         // Korban tidak ditanya, jadi ia diberi tahu lewat kotak.
-        if (surat) beriKotak(k, s, `@${a} menagihmu ${tagihan} Keping dengan ${kartu(x.kartu).nama}. Kamu tidak punya harta untuk membayar, jadi satu Surat Utangmu sekarang dipegang @${a}.`);
+        if (surat) beriKotak(k, s, `@${a} menagihmu ${tagihan} Kong dengan ${kartu(x.kartu).nama}. Kamu tidak punya harta untuk membayar, jadi satu Surat Utangmu sekarang dipegang @${a}.`);
         return x.jenis === 'birthday' ? beriUlangTahun(k, x, s) : 'selesai';
       }
       x.tahap = 'jawab';
@@ -190,8 +190,8 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
     }
     case 'steal_bank_each': {
       const id = x.pilihBank!;
-      catat(x, `${nilaiKartu(id)} Keping dari @${s}`);
-      beriKotak(k, s, `@${a} merampok bankmu dengan Rampok: kartu ${nilaiKartu(id)} Keping pindah ke bank @${a}.`);
+      catat(x, `${nilaiKartu(id)} Kong dari @${s}`);
+      beriKotak(k, s, `@${a} merampok bankmu dengan Rampok: kartu ${nilaiKartu(id)} Kong pindah ke bank @${a}.`);
       P[s].bank = P[s].bank.filter((b) => b !== id);
       P[a].bank.push(id);
       return 'selesai';
@@ -208,8 +208,8 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       return 'tunggu';
     }
     case 'swap_bank': {
-      catat(x, `${keping(P[a].bank)} Keping ditukar dengan ${keping(P[s].bank)} Keping milik @${s}`);
-      if (P[s].bank.length) beriKotak(k, s, `@${a} menukar bankmu dengan Tukar Paksa: bankmu (${keping(P[s].bank)} Keping) pindah ke @${a}, kamu mendapat bank @${a} (${keping(P[a].bank)} Keping).`);
+      catat(x, `${keping(P[a].bank)} Kong ditukar dengan ${keping(P[s].bank)} Kong milik @${s}`);
+      if (P[s].bank.length) beriKotak(k, s, `@${a} menukar bankmu dengan Tukar Paksa: bankmu (${keping(P[s].bank)} Kong) pindah ke @${a}, kamu mendapat bank @${a} (${keping(P[a].bank)} Kong).`);
       const b = P[a].bank;
       P[a].bank = P[s].bank;
       P[s].bank = b;
@@ -243,7 +243,7 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       const p = P[s];
       const rinci = daftar([
         `${propertiMeja(k, s).length} properti di meja`,
-        `${keping(p.bank)} Keping di bank`,
+        `${keping(p.bank)} Kong di bank`,
         `${p.tangan.length} kartu di tangan`,
       ]);
       for (const g of p.meja) {
@@ -263,9 +263,9 @@ export function jalankanEfek(k: Keadaan, x: AksiBerjalan, s: number): HasilEfek 
       return 'selesai';
     }
     case 'inflation': {
-      const kena = [x.pilihProperti ? kartu(x.pilihProperti).nama : '', x.pilihBank ? `${nilaiKartu(x.pilihBank)} Keping` : ''].filter(Boolean);
+      const kena = [x.pilihProperti ? kartu(x.pilihProperti).nama : '', x.pilihBank ? `${nilaiKartu(x.pilihBank)} Kong` : ''].filter(Boolean);
       const w = x.pilihProperti ? cariKartu(P[s], x.pilihProperti)?.warna : undefined;
-      const kenaKotak = [x.pilihProperti && w ? `${namaProp(x.pilihProperti, w)} milikmu` : '', x.pilihBank ? `kartu ${nilaiKartu(x.pilihBank)} Keping dari bankmu` : ''].filter(Boolean);
+      const kenaKotak = [x.pilihProperti && w ? `${namaProp(x.pilihProperti, w)} milikmu` : '', x.pilihBank ? `kartu ${nilaiKartu(x.pilihBank)} Kong dari bankmu` : ''].filter(Boolean);
       if (kena.length) {
         catat(x, `${kena.join(' dan ')} dari @${s} kembali ke dek`);
         beriKotak(k, s, `@${a} memainkan Inflasi: ${kenaKotak.join(' dan ')} kembali ke dek.`);

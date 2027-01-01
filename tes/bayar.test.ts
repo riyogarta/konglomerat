@@ -27,7 +27,7 @@ describe('7.5 membayar', () => {
     tangan(k, 0, ['s03']);
     bank(k, 1, ['u01']);
     k = jalan(k, 0, { jenis: 'main', kartu: 's03', warna: 'merah' });
-    expect(ditolak(k, 1, { jenis: 'bayar', kartu: [] })).toBe('Pembayaranmu kurang. Tagihannya 3 Keping.');
+    expect(ditolak(k, 1, { jenis: 'bayar', kartu: [] })).toBe('Pembayaranmu kurang. Tagihannya 3 Kong.');
     k = jalan(k, 1, { jenis: 'bayar', kartu: ['u01'] });
     expect(surat(k, 1, 0)).toBe(1);
   });
@@ -122,7 +122,7 @@ describe('7.9 sewa dan Renovasi', () => {
     expect(k.pemain[0].meja.find((m) => m.id === g3)!.renovasi).toBe('a30');
   });
 
-  it('Renovasi ikut pindah kalau satu-satunya kartu kelompok dibayarkan, dihitung 3 Keping', () => {
+  it('Renovasi ikut pindah kalau satu-satunya kartu kelompok dibayarkan, dihitung 3 Kong', () => {
     let k = siapkan(2);
     meja(k, 0, 'merah', ['p12']);
     meja(k, 1, 'kuning', ['p15'], 'a28');

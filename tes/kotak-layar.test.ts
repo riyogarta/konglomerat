@@ -59,7 +59,7 @@ describe('kotak pemberitahuan di layar', () => {
   it('korban melihat kotak dengan teks, tombol OK, dan hitung mundur', async () => {
     const s = await pasang(keadaanTukar(), 1, Date.now() + 20_000);
     expect(kotak().hidden).toBe(false);
-    expect(kotak().textContent).toMatch(/Jensen Uang menukar bankmu dengan Tukar Paksa: bankmu \(\d+ Keping\) pindah ke Jensen Uang, kamu mendapat bank Jensen Uang \(1 Keping\)\./);
+    expect(kotak().textContent).toMatch(/Jensen Uang menukar bankmu dengan Tukar Paksa: bankmu \(\d+ Kong\) pindah ke Jensen Uang, kamu mendapat bank Jensen Uang \(1 Kong\)\./);
     expect(kotak().querySelector('[role="alertdialog"]')).not.toBeNull();
     const hitung = document.getElementById('hitungKotak')!;
     expect(hitung.getAttribute('role')).toBe('timer');
@@ -131,7 +131,7 @@ describe('kotak pemberitahuan di layar', () => {
     const lembar = document.getElementById('lembar')!;
     const atas = document.getElementById('kotakTanya')!;
     expect(lembar.contains(atas)).toBe(true);
-    expect(atas.textContent).toBe('Jensen Uang merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank Jensen Uang.');
+    expect(atas.textContent).toBe('Jensen Uang merampok bankmu dengan Rampok: kartu 2 Kong pindah ke bank Jensen Uang.');
     // Teksnya di atas pertanyaan, dan tombol Bayar tetap bisa ditekan.
     expect(lembar.innerHTML.indexOf('kotakTanya')).toBeLessThan(lembar.innerHTML.indexOf('<h2'));
     expect((document.getElementById('bayar') as HTMLButtonElement).disabled).toBe(false);

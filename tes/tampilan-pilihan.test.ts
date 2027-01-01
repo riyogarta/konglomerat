@@ -73,7 +73,7 @@ describe('tombol dari langkah sah', () => {
     expect(sah.filter((l) => l.jenis === 'tidak').length).toBe(2);
     const tombol = pilihanJawab(pandangan(k, 1), sah);
     expect(tombol.filter((p) => p.langkah.jenis === 'tidak').length).toBe(1);
-    expect(judulTanya(pandangan(k, 1))).toMatch(/menagihmu \d+ Keping/);
+    expect(judulTanya(pandangan(k, 1))).toMatch(/menagihmu \d+ Kong/);
   });
 
   it('tombol bank kartu uang utama, tombol bank kartu lain tidak', () => {

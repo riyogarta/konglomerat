@@ -60,14 +60,14 @@ describe('kotak hanya untuk korban, dengan teks yang menyebut persis apa yang hi
     expect(pandangan(k, 2).kotak).toEqual([]);
     // Pemain lain tidak tahu siapa yang punya kotak, dan isi tangan tidak pernah disebut.
     expect(JSON.stringify(pandangan(k, 2))).not.toMatch(/tanganmu|ditungguKotak/);
-    expect(k.kotak![0].teks).not.toMatch(/u05|u01|Keping/);
+    expect(k.kotak![0].teks).not.toMatch(/u05|u01|Kong/);
   });
 
   it('Tukar Paksa: teks menyebut isi bank yang hilang dan yang didapat', () => {
     const k = keadaanTukar();
     expect(pandangan(k, 1).kotak).toHaveLength(1);
     expect(pandangan(k, 0).kotak).toEqual([]);
-    expect(k.kotak![0].teks).toMatch(/^@0 menukar bankmu dengan Tukar Paksa: bankmu \(\d+ Keping\) pindah ke @0, kamu mendapat bank @0 \(1 Keping\)\.$/);
+    expect(k.kotak![0].teks).toMatch(/^@0 menukar bankmu dengan Tukar Paksa: bankmu \(\d+ Kong\) pindah ke @0, kamu mendapat bank @0 \(1 Kong\)\.$/);
   });
 
   it('ditangkis dengan Tidak!: tidak ada kotak', () => {
@@ -91,7 +91,7 @@ describe('kotak hanya untuk korban, dengan teks yang menyebut persis apa yang hi
     expect(k.kotak).toEqual([]);
   });
 
-  it('Masuk Penjara, Akuisisi Paksa, Rampok: nama properti, warna, dan jumlah Keping disebut', () => {
+  it('Masuk Penjara, Akuisisi Paksa, Rampok: nama properti, warna, dan jumlah Kong disebut', () => {
     let k = siapkan(3, { kartuTambahan: true });
     tangan(k, 0, ['t01', 'a01', 'a12']);
     meja(k, 2, 'cokelat', ['p01', 'p02']);
@@ -105,7 +105,7 @@ describe('kotak hanya untuk korban, dengan teks yang menyebut persis apa yang hi
     expect(k.kotak!.map((x) => [x.kursi, x.teks])).toEqual([
       [1, '@0 memasukkanmu ke penjara dengan Masuk Penjara: giliranmu berikutnya dilewati.'],
       [2, expect.stringMatching(/^@0 mengakuisisi set lengkap Cokelat milikmu dengan Akuisisi Paksa: .+ dan .+ pindah ke @0\.$/)],
-      [1, '@0 merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank @0.'],
+      [1, '@0 merampok bankmu dengan Rampok: kartu 2 Kong pindah ke bank @0.'],
     ]);
   });
 
@@ -134,13 +134,13 @@ describe('kotak hanya untuk korban, dengan teks yang menyebut persis apa yang hi
     k = jalan(k, 0, { jenis: 'pilih', properti: 'p15', bank: 'u05' });
     expect(k.kotak!.map((x) => x.teks)).toEqual([
       '@0 mengambil satu Surat Utangmu dengan Utang Paksa: Surat Utang itu sekarang dipegang @0.',
-      expect.stringMatching(/^@0 memainkan Inflasi: .+ \(Kuning\) milikmu dan kartu 2 Keping dari bankmu kembali ke dek\.$/),
+      expect.stringMatching(/^@0 memainkan Inflasi: .+ \(Kuning\) milikmu dan kartu 2 Kong dari bankmu kembali ke dek\.$/),
     ]);
     k.diletakkan = 0;
     k.kotak = [];
     k = jalan(k, 0, { jenis: 'main', kartu: 'a19', sasaran: 1 });
     expect(k.kotak!.map((x) => x.teks)).toEqual([
-      '@0 menagihmu 10 Keping dengan Palak. Kamu tidak punya harta untuk membayar, jadi satu Surat Utangmu sekarang dipegang @0.',
+      '@0 menagihmu 10 Kong dengan Palak. Kamu tidak punya harta untuk membayar, jadi satu Surat Utangmu sekarang dipegang @0.',
     ]);
   });
 
@@ -153,7 +153,7 @@ describe('kotak hanya untuk korban, dengan teks yang menyebut persis apa yang hi
     tangan(k, 1, ['u01']);
     k = jalan(k, 0, { jenis: 'main', kartu: 't03', sasaran: 1 });
     expect(k.kotak!.map((x) => x.teks)).toEqual([
-      '@0 memainkan Operasi Tangkap Tangan kepadamu: semua kartumu dibuang (4 properti di meja, 2 Keping di bank, dan 1 kartu di tangan) dan kamu masuk penjara.',
+      '@0 memainkan Operasi Tangkap Tangan kepadamu: semua kartumu dibuang (4 properti di meja, 2 Kong di bank, dan 1 kartu di tangan) dan kamu masuk penjara.',
     ]);
   });
 
@@ -191,7 +191,7 @@ describe('kotak langsung muncul, permainan tidak menunggu', () => {
     // Aksi masih berjalan (pelaku memilih untuk korban kedua), kotak korban pertama sudah ada.
     expect(r.keadaan!.aksi).not.toBeNull();
     const m1 = mejaTampil(r, 1, 1000)!;
-    expect(m1.pandangan.kotak!.map((x) => x.teks)).toEqual(['@0 merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank @0.']);
+    expect(m1.pandangan.kotak!.map((x) => x.teks)).toEqual(['@0 merampok bankmu dengan Rampok: kartu 2 Kong pindah ke bank @0.']);
     expect(m1.sisaKotak).toBe(WAKTU_KOTAK);
     expect(mejaTampil(r, 2, 1000)!.pandangan.kotak).toEqual([]);
     // Pelaku tidak tertahan kotak korban.
@@ -262,7 +262,7 @@ describe('kotak langsung muncul, permainan tidak menunggu', () => {
     const m = mejaTampil(r, 1, 6000)!;
     expect(m.pandangan.kotak!.map((x) => x.teks)).toEqual([
       '@0 memasukkanmu ke penjara dengan Masuk Penjara: giliranmu berikutnya dilewati.',
-      '@0 merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank @0.',
+      '@0 merampok bankmu dengan Rampok: kartu 2 Kong pindah ke bank @0.',
     ]);
     expect(m.sisaKotak).toBe(WAKTU_KOTAK);
     // Tenggat kejadian pertama sudah lewat, tetapi kotaknya tetap terbuka sampai 20 detik dari yang terakhir.
@@ -286,7 +286,7 @@ describe('kotak langsung muncul, permainan tidak menunggu', () => {
     expect(kotakTerbuka(r, 1)).toBe(false);
     const m = mejaTampil(r, 1, 1000)!;
     expect(m.pandangan.tanya?.jenis).toBe('bayar');
-    expect(m.pandangan.kotak).toEqual([expect.objectContaining({ tanya: true, teks: '@0 merampok bankmu dengan Rampok: kartu 2 Keping pindah ke bank @0.' })]);
+    expect(m.pandangan.kotak).toEqual([expect.objectContaining({ tanya: true, teks: '@0 merampok bankmu dengan Rampok: kartu 2 Kong pindah ke bank @0.' })]);
     expect(m.sisaKotak).toBeNull();
     expect(m.sah.length).toBeGreaterThan(0);
     expect(tenggatBerikut(r)).toBeNull();

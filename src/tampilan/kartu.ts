@@ -104,7 +104,7 @@ export function htmlKartu(
     kelas.push('a');
     const teks = teksKartu(c) ?? '';
     const polos = teks.replace(/<[^>]+>/g, '');
-    isi += `<span class="n${panjang}">${esc(nama)}</span><p class="${kelasTeks(polos)}">${teks.replace(/(\d) (Keping|kartu)/g, '$1\u00a0$2')}</p>`;
+    isi += `<span class="n${panjang}">${esc(nama)}</span><p class="${kelasTeks(polos)}">${teks.replace(/(\d) (Kong|kartu)/g, '$1\u00a0$2')}</p>`;
   }
   if (opsi.warnaMeja && (c.jenis === 'dwiwarna' || c.jenis === 'bebas')) {
     const w = WARNA_KARTU[opsi.warnaMeja];

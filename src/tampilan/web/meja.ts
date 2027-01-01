@@ -228,7 +228,7 @@ function gambar(): void {
       const putus = S.ruang && S.ruang.kursi[i]?.jenis === 'manusia' && !S.ruang.kursi[i].terhubung;
       return `<button class="l${kursiKomputer(i) ? ' kom' : ''} ${v.giliran === i && v.fase !== 'selesai' ? 'on' : ''}" data-l="${i}" style="--c:${WARNA_PEMAIN[i]}">` +
         `<b class="n">${esc(p.nama)}</b>` +
-        `<span class="r"><span aria-label="Bank ${jumlah(p.bank)} Keping">${IKON_UANG}${jumlah(p.bank)}</span>` +
+        `<span class="r"><span aria-label="Bank ${jumlah(p.bank)} Kong">${IKON_UANG}${jumlah(p.bank)}</span>` +
         `<span aria-label="${p.jumlahTangan} kartu di tangan">${IKON_KARTU}${p.jumlahTangan}</span>${p.penjara ? '<span class="pj">Penjara</span>' : ''}` +
         `${putus ? '<span class="pj" aria-label="Terputus">Putus</span>' : ''}</span>` +
         `<span class="cip">${cip(p.meja, sorot)}</span></button>`;
@@ -271,7 +271,7 @@ function gambar(): void {
   ].join('');
 
   $('tengah').innerHTML = `<div><h2>Propertimu <small>${setBeda(aku.meja)} dari 3 set lengkap</small></h2>${htmlSetsPendek(aku.meja, sorot)}</div>
-<div><h2>Bankmu <small>${jumlah(aku.bank)} Keping</small></h2><div class="uang">${aku.bank.length || !surat ? koin(aku.bank) : ''}${surat}</div></div>`;
+<div><h2>Bankmu <small>${jumlah(aku.bank)} Kong</small></h2><div class="uang">${aku.bank.length || !surat ? koin(aku.bank) : ''}${surat}</div></div>`;
 
   $('jalan').innerHTML = v.log.length
     ? v.log.slice(-4).map((x, i, a) => `<div class="${[i === a.length - 1 ? 'baru' : '', barisGiliran(x) ? 'gil' : ''].filter(Boolean).join(' ')}">${teksCatat(v, x)}</div>`).join('')
@@ -314,7 +314,7 @@ function lihatKartu(id: string): void {
   const c = kartu(id);
   let isi = `<div class="besar">${htmlKartu(id)}</div>`;
   if (namaDiKartu(c) !== c.nama) isi += `<p style="text-align:center"><b>${esc(c.nama)}</b></p>`;
-  if (c.jenis === 'properti') isi += `<p class="sub">${esc(c.kota)}. Sewa kelompok ${namaWarna(c.warna)}, dalam Keping:</p>${tangga(c.warna)}`;
+  if (c.jenis === 'properti') isi += `<p class="sub">${esc(c.kota)}. Sewa kelompok ${namaWarna(c.warna)}, dalam Kong:</p>${tangga(c.warna)}`;
   // Pilihan hanya untuk kartu di tangan sendiri; kartu di buangan atau meja hanya dilihat.
   if (saya().tangan.includes(id)) {
     const p = pilihanKartu(S.v, S.sah, id);
@@ -363,15 +363,15 @@ function lihatLawan(i: number): void {
   buka(`<h2>${esc(p.nama)} <small>${p.jumlahTangan} kartu di tangan</small></h2>
 <p class="sub">${esc(ket)}.</p>
 ${htmlSets(p.meja, false)}${nama.length ? `<p class="sub">${esc(nama.join(', '))}</p>` : ''}
-<h2>Bank <small>${jumlah(p.bank)} Keping</small></h2><div class="uang">${koin(p.bank)}</div>${ganti}`);
+<h2>Bank <small>${jumlah(p.bank)} Kong</small></h2><div class="uang">${koin(p.bank)}</div>${ganti}`);
 }
 
 function lihatKelompok(idg: number): void {
   const g = saya().meja.find((x) => x.id === idg);
   if (!g) return;
-  buka(`<h2>${namaWarna(g.warna)} <small>Sewa sekarang ${sewaKelompok(g)} Keping</small></h2>
+  buka(`<h2>${namaWarna(g.warna)} <small>Sewa sekarang ${sewaKelompok(g)} Kong</small></h2>
 <div class="deret">${g.kartu.map((id) => htmlKartu(id, { warnaMeja: g.warna })).join('')}${g.renovasi ? htmlKartu(g.renovasi) : ''}</div>
-${g.renovasi ? '<p class="sub">Ada Renovasi, sewa naik 5 Keping.</p>' : ''}${tangga(g.warna)}
+${g.renovasi ? '<p class="sub">Ada Renovasi, sewa naik 5 Kong.</p>' : ''}${tangga(g.warna)}
 <p class="sub">Ketuk kartu untuk melihat keterangannya.</p>`);
 }
 

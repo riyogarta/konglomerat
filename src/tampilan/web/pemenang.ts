@@ -57,7 +57,7 @@ function htmlHasil(r: RuangTampil, v: Pandangan): string {
       const s = Math.min(3, setBeda(p.meja));
       const kelas = [i === v.pemenang ? 'j' : '', komputer(r, i) ? 'kom' : ''].filter(Boolean).join(' ');
       return `<li class="${kelas}"><span class="av" style="--c:${WARNA_PEMAIN[i]}">${komputer(r, i) ? IKON_ROBOT : IKON_ORANG}</span>` +
-        `<div><b class="n">${namaKursi(r, v, i)}</b><small>${setBeda(p.meja)} set, bank ${jumlah(p.bank)} Keping</small></div>` +
+        `<div><b class="n">${namaKursi(r, v, i)}</b><small>${setBeda(p.meja)} set, bank ${jumlah(p.bank)} Kong</small></div>` +
         `<span class="d3" aria-hidden="true">${[0, 1, 2].map((x) => `<u class="${x < s ? 'f' : ''}"></u>`).join('')}</span></li>`;
     })
     .join('');
