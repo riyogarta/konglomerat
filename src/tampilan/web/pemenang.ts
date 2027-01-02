@@ -4,7 +4,7 @@
 // Tombol "Contoh: lihat kalau kalah" di mockup hanya alat contoh dan tidak dibuat.
 
 import { kartu } from '../../aturan/kartu.js';
-import { lengkap } from '../../aturan/meja.js';
+import { BATAS_MENANG_BANK, lengkap } from '../../aturan/meja.js';
 import type { Pandangan } from '../../bot/pandangan.js';
 import type { RuangTampil } from '../../server/pesan.js';
 import { esc, gambarKartu, namaDiKartu } from '../kartu.js';
@@ -26,9 +26,20 @@ export function judulPemenang(r: RuangTampil, v: Pandangan): { judul: string; ke
   return { judul, ket };
 }
 
-/** Sampai tiga set lengkap pemenang, satu per warna. */
+/** Pemenang menang lewat opsi Menang Bank 60, bukan lewat tiga set. */
+export function menangBank(v: Pandangan): boolean {
+  if (v.pemenang === null || !v.opsi.menangBank) return false;
+  const p = v.pemain[v.pemenang];
+  return setBeda(p.meja) < 3 && jumlah(p.bank) >= BATAS_MENANG_BANK;
+}
+
+/** Sampai tiga set lengkap pemenang, satu per warna. Menang lewat bank: total banknya. */
 function htmlSetMenang(v: Pandangan): string {
   if (v.pemenang === null) return '';
+  if (menangBank(v)) {
+    const total = jumlah(v.pemain[v.pemenang].bank);
+    return `<div class="s3" style="--c:#ffb45e;--k:#1d2a2c"><b>Bank ${total} Kong</b><span>Menang dengan total bank minimal ${BATAS_MENANG_BANK} Kong.</span></div>`;
+  }
   const warna = new Set<string>();
   const set = v.pemain[v.pemenang].meja.filter((g) => lengkap(g) && !warna.has(g.warna) && warna.add(g.warna)).slice(0, 3);
   return set
@@ -86,7 +97,7 @@ export function htmlPemenang(r: RuangTampil, v: Pandangan): string {
   const pembuat = r.pembuat === r.kursiSaya;
   return `<div id="menang"><div class="isi">
 <header>${panoramaPemenang(v.pemenang !== null && v.pemenang === r.kursiSaya)}<div id="judul"><h1>${judul}</h1><p>${ket}</p></div></header>
-<div id="sets3">${htmlSetMenang(v)}</div>
+<div id="sets3"${menangBank(v) ? ' class="bank"' : ''}>${htmlSetMenang(v)}</div>
 <section><h2>Hasil akhir</h2><ol id="hasil">${htmlHasil(r, v)}</ol></section></div>
 <footer><div id="info" role="status">${htmlSiap(r, v)}</div>
 <div>${pembuat ? '<button class="t" id="ruangTunggu">Ruang tunggu</button>' : ''}<button class="t${ronde.sudah ? '' : ' p'}" id="ronde" ${ronde.sudah ? 'disabled' : ''}>${ronde.teks}</button></div>

@@ -82,6 +82,8 @@ export interface Ruang {
   /** Saat paling awal bot boleh melangkah lagi. */
   botBoleh: number;
   waktu: Waktu;
+  /** Sejak kapan tidak ada pemain manusia tersambung, null kalau ada. Opsional untuk ruang tersimpan lama. */
+  sepiSejak?: number | null;
 }
 
 /** Pemberitahuan untuk satu kursi, atau semua kursi kalau untuk = null. */
@@ -166,6 +168,20 @@ export function langkahWaktu(detik: number, arah: 1 | -1): number {
  */
 export function ruangHarusDihapus(r: Ruang): boolean {
   return !r.kursi.some((k) => k.jenis === 'manusia');
+}
+
+/** Ruang tanpa pemain manusia tersambung selama 5 menit dihapus (keputusan pemilik gim 2 Januari 2027). */
+export const TENGGANG_SEPI = 300_000;
+
+/** Catat sejak kapan tidak ada pemain manusia tersambung. */
+export function aturSepi(r: Ruang, jam: number): void {
+  if (adaManusiaTerhubung(r)) r.sepiSejak = null;
+  else if (r.sepiSejak == null) r.sepiSejak = jam;
+}
+
+/** Ruang sudah sepi lebih lama dari TENGGANG_SEPI. */
+export function ruangSepi(r: Ruang, jam: number): boolean {
+  return r.sepiSejak != null && jam >= r.sepiSejak + TENGGANG_SEPI;
 }
 
 /** Kursi manusia yang sedang dikendalikan bot (putus koneksi atau diganti pembuat ruang). */

@@ -8,6 +8,8 @@ import { kocok } from './acak.js';
 export interface Opsi {
   kartuTambahan: boolean;
   bebasGantiWarna: boolean;
+  /** Menang juga dengan total bank minimal 60 Kong (keputusan pemilik gim 2 Januari 2027). */
+  menangBank?: boolean;
 }
 
 /** Satu kelompok properti sewarna di meja. Warna kartu serbaguna = warna kelompoknya. */

@@ -19,6 +19,7 @@ import {
 } from './meja-html.js';
 import { $, S, buka, kelompokSorot, kursiKomputer, pesan, saya, tombol, tutup, besarkan, kecilkan } from './meja-keadaan.js';
 import { aturLembarWajib, bukaUlangWajib, kepalaTanya, lembarBagi, lembarBayar, lembarBuang, lembarPilih, tujuanBagi } from './meja-jawab.js';
+import { pasangGeserMouse } from './geser.js';
 
 export { pesan } from './meja-keadaan.js';
 
@@ -59,6 +60,7 @@ export function pasangSumber(sumber: SumberMeja): void {
     app.addEventListener('click', ketuk);
     app.addEventListener('scroll', (e) => { if ((e.target as Element).id === 'kartu') aturTepi(); }, true);
     window.addEventListener('resize', aturTepi);
+    pasangGeserMouse(app);
     app.addEventListener('change', (e) => {
       const s = e.target as HTMLSelectElement;
       if (!S.sumber || !s.dataset?.ke) return;

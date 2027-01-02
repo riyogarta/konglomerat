@@ -164,6 +164,7 @@ Server adalah wasit. Semua aturan di bagian ini ditegakkan server, dan pilihan y
 - Pemeriksaan dilakukan setiap satu efek selesai. Kalau dua pemain memenuhi syarat bersamaan, yang menang pemain yang sedang giliran, lalu urutan searah jarum jam.
 - Aksi yang mengenai beberapa lawan (semua kartu sewa, Akuisisi Warna, Akuisisi Properti, Rampok, Ulang Tahun, Inflasi) diselesaikan satu lawan demi satu lawan, searah jarum jam mulai dari pemain sesudah penyerang. Pemeriksaan menang dilakukan setiap satu lawan selesai.
 - Permainan juga bisa berakhir tanpa tiga set lengkap, kalau dek dan tumpukan buangan habis (7.12).
+- Kalau opsi Menang Bank 60 aktif, pemain yang total nilai kartu di banknya mencapai 60 Kong atau lebih juga menang. Pemeriksaannya sama dengan tiga set: setiap satu efek selesai, juga pada giliran pemain lain, dan kalau dua pemain memenuhi syarat bersamaan berlaku urutan di atas (keputusan pemilik gim 2 Januari 2027).
 
 ### 7.2 Persiapan
 
@@ -380,10 +381,11 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 - **Nama bot** diambil acak oleh server dari daftar ini, tanpa ada yang sama dalam satu ruang: Lari Pagi, Warung Bufet, Jensen Uang, Jeff Besok, Li Kasbon, Amancio Warteg, Elon Mesem, Bill Getuk, Jek Emak, Stip Balsem, Carlos Selimut, Mark Sugihberg. Itu plesetan nama pengusaha dunia. Hanya namanya, jangan memakai wajah atau sindiran tentang orang aslinya.
 - **Jangan menulis kata "Bot" di nama atau keterangannya.** Pembedanya warna: kursi, papan nama, dan baris hasil akhir bot berlatar ungu (`#5b3f7d`), pemain manusia biru kehijauan. Gambar robot kecil tetap dipakai, dan keterangannya "Dimainkan komputer". Pengecualian: tulisan "Isi bot" dan "sekarang dimainkan bot" boleh tetap dipakai. Warna Surat Utang tetap mengikuti warna kursi. Kalau bot menggantikan pemain sementara, namanya tetap nama pemain itu, tetapi latarnya ungu selama digantikan.
 - Kursi yang sejak awal diisi bot tetap bot sampai selesai. Pemain baru tidak bisa menggantikannya.
-- Pemain yang putus koneksi digantikan bot sementara setelah 20 detik tanpa sambungan. Kalau tersambung lagi sebelum itu, kursinya tetap ia pegang (keputusan pemilik gim 2 Januari 2027).
+- Pemain yang putus koneksi digantikan bot sementara setelah 90 detik tanpa sambungan. Kalau tersambung lagi sebelum itu, kursinya tetap ia pegang (keputusan pemilik gim 2 Januari 2027).
 - Pembuat ruang punya tombol untuk mengganti pemain yang diam (masih terhubung tapi tidak bergerak) dengan bot sementara. Pemain itu bisa mengambil lagi kursinya saat kembali, dengan prosedur yang sama seperti putus koneksi.
 - Hanya pemain semula yang bisa mengambil kembali kursinya, dibuktikan dengan token rahasia yang diberikan saat bergabung dan disimpan di perambannya. Kendali kembali setelah giliran bot selesai.
 - Kalau pembuat ruang keluar atau putus koneksi, perannya otomatis pindah ke pemain manusia yang bergabung paling awal setelah dia, dan permainan jalan terus. Kalau dia kembali, dia mendapat kursinya lagi, tapi tidak lagi sebagai pembuat ruang.
+- Di ruang tunggu, pembuat ruang bisa mengeluarkan pemain manusia lain dengan tombol Keluarkan di kursinya, setelah menjawab pertanyaan "Keluarkan Rani dari ruang?". Kursinya menjadi kosong, semua pemain mendapat kabar "Rani dikeluarkan dari ruang.", dan pemain itu kembali ke layar depan dengan pesan "Kamu dikeluarkan dari ruang oleh pembuat ruang." Tokennya tidak berlaku lagi, tetapi ia boleh masuk lagi dengan kode ruang yang sama. Selama permainan dan di layar pemenang tombol ini tidak ada (keputusan pemilik gim 2 Januari 2027).
 - Kalau tidak ada manusia yang terhubung sama sekali, permainan berhenti sementara dan dilanjutkan saat ada pemain semula yang kembali.
 - Server yang memegang isi dek dan tangan semua pemain. Tiap pemain hanya dikirimi kartunya sendiri.
 - Server memvalidasi setiap langkah menurut bagian 7. Layar pemain hanya menawarkan langkah yang sah.
@@ -394,7 +396,7 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 - **Tiap pemain manusia menekan tombol itu sebagai tanda siap.** Ronde baru mulai begitu semua pemain manusia yang masih di ruang sudah menekannya. Bot selalu dianggap siap.
 - Status tiap pemain manusia selalu terlihat di layar pemenang, misalnya "Rani siap main lagi" atau "Dimas belum siap". Setiap kali ada yang siap, muncul pemberitahuan ke semua pemain, misalnya "Dimas siap main ronde lagi."
 - Pemain yang keluar tidak ditunggu lagi, dan kursinya diisi bot. Kalau mau diisi teman baru, kembali dulu ke ruang tunggu.
-- Pemain yang masih di ruang tapi diam bisa diganti bot sementara oleh pembuat ruang, seperti saat permainan berlangsung.
+- Di layar pemenang tidak ada bot sementara. Begitu permainan selesai, kursi yang sedang dimainkan bot sementara kembali menjadi kursi pemain itu, dan pemain yang terputus tidak lagi digantikan bot. Pembuat ruang juga tidak bisa mengganti pemain dengan bot di layar ini. Pemain yang terputus lebih dari 90 detik di layar pemenang dianggap keluar, seperti menekan Keluar: kursinya diisi bot dan ia tidak ditunggu lagi. Kalau semua yang tersisa sudah siap, ronde baru langsung dimulai. Aturan ini hanya berlaku selama masih ada pemain manusia yang tersambung; ruang yang sepi diurus aturan 5 menit (keputusan pemilik gim 2 Januari 2027).
 - Nama tombol: **Ronde Baru**. Jangan "Giliran Lagi", karena itu nama kartu.
 - Dek dikocok ulang lengkap, semua kartu dan Surat Utang dikembalikan, dan pemenang sebelumnya jalan pertama (7.2).
 
@@ -405,6 +407,7 @@ Satu baris berita di meja, terlihat semua pemain. **Tetap muncul walaupun opsi K
 | Bebas Ganti Warna | Mati | Warna Properti Dwiwarna dan Properti Bebas boleh diubah pada giliran sendiri. Cara kerja Akuisisi Warna ikut berubah (7.7) |
 | Batas Waktu | 0 | Detik per giliran, diatur pembuat ruang dengan tombol − dan +, tidak diketik. Urutannya 0, 180, 240, 300, dan terus bertambah 60. **0 berarti tanpa batas waktu.** Kalau waktu habis, giliran selesai otomatis. Kalau pemain sedang harus menjawab, dianggap tidak memakai kartu Tidak! dan pembayarannya dipilihkan server: bank dulu dengan kelebihan sekecil mungkin, lalu properti di luar set lengkap, terakhir properti dari set lengkap. Pilihan lain yang belum dijawab juga dipilihkan server |
 | Kartu Tambahan | Mati | Kelima jenis kartu di 6.1 ikut dikocok sebagai satu paket, dek menjadi 125 kartu. Saat aktif, pemberitahuannya tampil jelas di ruang tunggu untuk semua pemain |
+| Menang Bank 60 | Mati | Pemain yang total nilai kartu di banknya mencapai 60 Kong atau lebih juga menang, selain lewat 3 set lengkap (7.1). Surat Utang yang belum lunas tidak mengurangi total. Di layar pemenang, tempat tiga set diganti total bank pemenang (keputusan pemilik gim 2 Januari 2027) |
 
 - Opsi dipilih pembuat ruang sebelum permainan dimulai, berlaku untuk semua pemain, dan tidak bisa diubah di tengah permainan. Untuk mengubahnya, permainan harus dimulai lagi dari ruang tunggu.
 - Status opsi terlihat oleh semua pemain di ruang tunggu, dan halaman Aturan Main menyesuaikan isinya.
@@ -547,6 +550,8 @@ Diputuskan sendiri karena sudah tersirat:
 
 1. Meja latihan lokal dihapus. Semua permainan lewat ruang di server, juga 1 manusia lawan 4 bot (8, 9). Pemakaian meja latihan di tampilan dilepas di bagian 2 tahap 4.
 2. Ruang dihapus langsung ketika sudah tidak ada pemain manusia di ruang itu. Pemain yang menekan Keluar tidak lagi di ruang; pemain yang hanya putus koneksi masih dihitung, supaya permainan bisa dilanjutkan saat ia kembali (8). Aturannya ada di satu fungsi, `ruangHarusDihapus` di `src/server/ruang.ts`.
+- Ruang juga dihapus kalau tidak ada pemain manusia yang tersambung selama 5 menit, di tahap mana pun (ruang tunggu, permainan, atau layar pemenang). Hitungan mulai lagi dari nol begitu ada pemain yang tersambung. Setelah server hidup lagi, setiap ruang tersimpan diberi 5 menit penuh. Aturannya di TENGGANG_SEPI, aturSepi, dan ruangSepi di src/server/ruang.ts (keputusan pemilik gim 2 Januari 2027).
+- Server menampung paling banyak 50 ruang sekaligus. Kalau sudah 50, membuat ruang baru ditolak dengan pesan "Server sedang penuh. Coba buat ruang lagi nanti."; bergabung atau kembali ke ruang yang sudah ada tetap boleh. Tempat terbuka lagi begitu ada ruang yang dihapus. Aturannya di MAKS_RUANG di src/server/lobi.ts (keputusan pemilik gim 2 Januari 2027).
 3. Pustaka: `ws` untuk WebSocket, `tsx` untuk menjalankan TypeScript di server dan saat pengembangan (10).
 
 Diputuskan sendiri karena sudah tersirat (tahap 4):
@@ -557,7 +562,7 @@ Diputuskan sendiri karena sudah tersirat (tahap 4):
 - Pemain yang keluar di ruang tunggu mengosongkan kursinya. Pemain yang keluar saat permainan atau di layar pemenang diganti bot dengan namanya sendiri sampai permainan itu selesai; di ronde berikutnya atau di ruang tunggu bot itu mendapat nama bot (8).
 - Peran pembuat ruang pindah ke manusia tersambung yang masuk paling awal setelah pembuat ruang; kalau tidak ada yang masuk setelahnya, ke yang masuk paling awal. Kalau tidak ada manusia lain yang tersambung, peran tetap pada pembuat ruang yang putus (8).
 - Kendali kembali setelah giliran bot selesai: kalau bot belum melangkah di giliran kursi itu, kendali langsung kembali. Kalau sudah, kendali kembali begitu giliran itu berakhir (8).
-- Pemain yang tidak tersambung saat permainan dimulai atau Ronde Baru langsung dimainkan bot sementara. Pemain yang dimainkan bot dianggap siap untuk Ronde Baru, seperti bot (8).
+- Pemain yang tidak tersambung saat permainan dimulai atau Ronde Baru langsung dimainkan bot sementara. Di layar pemenang hanya kursi bot yang dianggap siap untuk Ronde Baru; pemain manusia, juga yang terputus, harus menekan Ronde Baru sendiri, keluar, atau terputus lebih dari 90 detik sehingga dianggap keluar (8, keputusan pemilik gim 2 Januari 2027).
 - Batas Waktu berlaku untuk tiap giliran. Selama pemain lain sedang menjawab (Tidak!, membayar, membagikan, memberi, menerima pelunasan), jam giliran berhenti dan pemain yang ditanya mendapat Batas Waktu sendiri untuk pertanyaan itu. Kalau waktunya habis, pilihannya dipilihkan server (8).
 - Waktu giliran habis: semua pilihan pemain giliran pada giliran itu dipilihkan server. Kartu yang belum diletakkan tetap di tangan. Kalau masih harus melunasi Surat Utang, sisanya terbawa ke giliran berikutnya (7.6). Kalau tangan lebih dari 7, server membuang kartu yang pertama di tangan (8).
 - Pilihan lain yang dipilihkan server: Ulang Tahun memberi kartu bank yang nilainya paling kecil; memilih properti atau kartu bank lawan, membagikan kartu, dan menerima pelunasan memakai pilihan sah pertama (8).

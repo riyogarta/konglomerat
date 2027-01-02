@@ -4,8 +4,10 @@
 
 import type { PesanKlien, PesanServer } from './pesan.js';
 import { PESAN_DEPAN } from './pesan.js';
-import { buatKode, rapikanKode, rapikanNama, ruangHarusDihapus, type HasilRuang, type Kabar, type Ruang } from './ruang.js';
-import { aturJumlahKursi, aturOpsi, aturSiap, aturWaktu, buatRuang, gabung, isiBot, keluar, keRuangTunggu, kosongkan, mulai } from './tunggu.js';
+import {
+  aturSepi, buatKode, rapikanKode, rapikanNama, ruangHarusDihapus, ruangSepi, TENGGANG_SEPI, type HasilRuang, type Kabar, type Ruang,
+} from './ruang.js';
+import { aturJumlahKursi, aturOpsi, aturSiap, aturWaktu, buatRuang, gabung, isiBot, keluar, keRuangTunggu, kosongkan, mulai, tendang } from './tunggu.js';
 import {
   ambilKembali, botDitunggu, cekPutus, gantiBot, langkahBot, langkahPemain, putus, rondeBaru, sambung, tenggangBerikut,
 } from './permainan.js';
@@ -31,10 +33,15 @@ export interface OpsiLobi {
   jedaBot: number;
   /** Folder data untuk menyimpan ruang, null kalau tidak disimpan. */
   data: string | null;
+  /** Batas jumlah ruang, bawaan MAKS_RUANG. */
+  maksRuang?: number;
 }
 
 /** Paling banyak langkah bot dan waktu habis per ruang dalam satu detak, supaya server tidak macet. */
 const MAKS_LANGKAH_DETAK = 400;
+
+/** Paling banyak ruang di server sekaligus (keputusan pemilik gim 2 Januari 2027). */
+export const MAKS_RUANG = 50;
 
 interface Duduk {
   kode: string;
@@ -60,7 +67,12 @@ export class Lobi {
       for (const k of r.kursi) {
         if (k.jenis !== 'manusia') continue;
         k.terhubung = false;
-        if (r.tahap !== 'tunggu') k.diganti = true;
+        // Permainan: dimainkan bot sementara. Layar pemenang: tanpa bot, tenggang putus mulai dari sekarang.
+        if (r.tahap === 'main') k.diganti = true;
+        else if (r.tahap === 'selesai') {
+          k.diganti = false;
+          k.putusSejak = this.o.jam();
+        }
       }
       // Belum ada yang tersambung: berhenti sementara sejak disimpan (8).
       // Kotak pemberitahuan dibuang: semua kursi manusia sekarang dimainkan bot.
@@ -76,6 +88,8 @@ export class Lobi {
       }
       if (r.tahap === 'main' && r.waktu.berhentiSejak === null) r.waktu.berhentiSejak = disimpan;
       r.botBoleh = 0;
+      // Setelah server hidup lagi, ruang diberi 5 menit penuh sebelum dihapus karena sepi.
+      r.sepiSejak = this.o.jam();
       this.ruang.set(r.kode, r);
     }
   }
@@ -104,16 +118,19 @@ export class Lobi {
 
   /** Simpan, atau hapus kalau sudah tidak ada pemain manusia (keputusan pemilik gim 1 Januari 2027). */
   private simpan(r: Ruang): void {
-    if (ruangHarusDihapus(r)) {
-      this.ruang.delete(r.kode);
-      for (const [s, d] of this.duduk) if (d.kode === r.kode) this.duduk.delete(s);
-      if (this.o.data) hapusRuang(this.o.data, r.kode);
-      return;
-    }
+    if (ruangHarusDihapus(r)) return this.hapus(r);
     if (this.o.data) simpanRuang(this.o.data, r, this.o.jam());
   }
 
+  /** Hapus ruang dari memori dan dari folder data. */
+  private hapus(r: Ruang): void {
+      this.ruang.delete(r.kode);
+      for (const [s, d] of this.duduk) if (d.kode === r.kode) this.duduk.delete(s);
+      if (this.o.data) hapusRuang(this.o.data, r.kode);
+  }
+
   private berubah(r: Ruang, kabar: Kabar[]): void {
+    aturSepi(r, this.o.jam());
     this.simpan(r);
     if (this.ruang.has(r.kode)) this.siarkan(r, kabar);
   }
@@ -140,6 +157,8 @@ export class Lobi {
       case 'buat': {
         const nama = rapikanNama(p.nama);
         if (!nama) return s.kirim({ t: 'tolak', alasan: PESAN_DEPAN.namaKosong });
+        // Paling banyak MAKS_RUANG ruang sekaligus (keputusan pemilik gim 2 Januari 2027).
+        if (this.ruang.size >= (this.o.maksRuang ?? MAKS_RUANG)) return s.kirim({ t: 'tolak', alasan: PESAN_DEPAN.ruangHabis });
         const [kode, a] = buatKode(this.acak, (x) => this.ruang.has(x));
         this.acak = a;
         const token = this.o.token();
@@ -193,6 +212,16 @@ export class Lobi {
       case 'jumlahKursi': h = aturJumlahKursi(r, i, p.jumlah); break;
       case 'isiBot': h = isiBot(r, i, p.kursi); break;
       case 'kosongkan': h = kosongkan(r, i, p.kursi); break;
+      case 'tendang': {
+        // Sambungan pemain yang dikeluarkan dicari dulu, sebelum kursinya dikosongkan.
+        const sasaran = typeof p.kursi === 'number' ? this.sambunganKursi(r.kode, p.kursi) : null;
+        h = tendang(r, i, p.kursi);
+        if (h.ok && sasaran) {
+          this.duduk.delete(sasaran);
+          sasaran.kirim({ t: 'dikeluarkan' });
+        }
+        break;
+      }
       case 'opsi': h = aturOpsi(r, i, p.nama, p.nilai); break;
       case 'waktu': h = aturWaktu(r, i, p.arah); break;
       case 'siap': h = aturSiap(r, i, p.siap); break;
@@ -247,6 +276,11 @@ export class Lobi {
   /** Jalankan bot dan waktu habis yang sudah waktunya. Dipanggil server secara berkala. */
   detak(): void {
     for (const r of [...this.ruang.values()]) {
+      // Tidak ada pemain manusia tersambung selama 5 menit: ruang dihapus (keputusan pemilik gim 2 Januari 2027).
+      if (ruangSepi(r, this.o.jam())) {
+        this.hapus(r);
+        continue;
+      }
       const kabar: Kabar[] = cekPutus(r, this.o.jam());
       let ada = kabar.length > 0;
       if (ada) r.versi++;
@@ -279,6 +313,7 @@ export class Lobi {
       if (x !== null && (t === null || x < t)) t = x;
     };
     for (const r of this.ruang.values()) {
+      if (r.sepiSejak != null) min(r.sepiSejak + TENGGANG_SEPI);
       min(tenggangBerikut(r));
       if (r.tahap !== 'main' || r.waktu.berhentiSejak !== null) continue;
       min(tenggatBerikut(r));

@@ -15,7 +15,7 @@ import { Klien, PUTUS, type Layar } from '../klien.js';
 import { alamatWs, SumberServer } from '../sumber-server.js';
 import { gudangMemori, type Gudang } from '../token.js';
 import { htmlDepan, perbaruiDepan, rapikanKodeKetik, SIMPAN_NAMA } from './depan.js';
-import { htmlTunggu } from './tunggu.js';
+import { htmlTanyaTendang, htmlTunggu } from './tunggu.js';
 import { htmlPemenang } from './pemenang.js';
 import { htmlAturan } from './meja-html.js';
 import { lepasMeja, pasangSumber, pesan, tampilkanTolak } from './meja.js';
@@ -57,6 +57,8 @@ let digambar: Layar | null = null;
 /** Layar pemenang sedang diganti meja terakhir (tombol Lihat meja). */
 let lihatMejaAkhir = false;
 let rondeTerlihat = -1;
+/** Ruang tunggu: pertanyaan "Keluarkan ...?" sedang terbuka untuk kursi ini. */
+let tanyaKursi = -1;
 
 function tandaKoneksi(): void {
   let el = $('koneksi');
@@ -81,16 +83,23 @@ function gambar(): void {
   if (layar !== 'main' && !(layar === 'selesai' && lihatMejaAkhir) && digambar === 'main') lepasMeja();
   switch (layar) {
     case 'depan':
+      tanyaKursi = -1;
       if (digambar === 'depan') perbaruiDepan(klien.balik, klien.salah);
       else app.innerHTML = htmlDepan(simpanan.getItem(SIMPAN_NAMA) ?? '', klien.balik, klien.salah) + tirai();
       break;
     case 'tunggu':
-      if (r) app.innerHTML = htmlTunggu(r) + tirai();
+      if (r) {
+        app.innerHTML = htmlTunggu(r) + tirai();
+        // Ruang tunggu digambar ulang setiap ada pesan: pertanyaan yang masih terbuka dipasang lagi.
+        if (tanyaKursi >= 0) tanyaTendang(tanyaKursi);
+      }
       break;
     case 'main':
+      tanyaKursi = -1;
       if (digambar !== 'main') pasangSumber(sumber);
       break;
     case 'selesai':
+      tanyaKursi = -1;
       if (lihatMejaAkhir) {
         if (digambar !== 'main') pasangSumber(sumber);
         tombolKembaliHasil();
@@ -118,6 +127,21 @@ function bukaAturan(): void {
   l.scrollTop = 0;
 }
 
+function tutupLembar(): void {
+  tanyaKursi = -1;
+  $('tirai')?.classList.remove('b');
+}
+
+/** Pertanyaan sebelum pembuat ruang mengeluarkan pemain. Hilang sendiri kalau pemainnya sudah pergi. */
+function tanyaTendang(kursi: number): void {
+  const k = klien.ruang?.kursi[kursi];
+  const l = $('lembar');
+  if (!k || k.jenis !== 'manusia' || !l) return tutupLembar();
+  tanyaKursi = kursi;
+  l.innerHTML = htmlTanyaTendang(k.nama, kursi);
+  $('tirai')!.classList.add('b');
+}
+
 klien.saatUbah = gambar;
 klien.saatMeja = (k) => {
   if (klien.layar === 'main' || lihatMejaAkhir) sumber.kabari(k);
@@ -141,7 +165,7 @@ function namaDiisi(): string {
 // Ketukan di layar selain meja. Meja punya penanganan sendiri (meja.ts).
 app.addEventListener('click', (e) => {
   const el = e.target as HTMLElement;
-  if (el.id === 'tirai' && digambar !== 'main') return $('tirai')!.classList.remove('b');
+  if (el.id === 'tirai' && digambar !== 'main') return tutupLembar();
   const b = el.closest('button');
   if (!b) return;
   const d = b.dataset;
@@ -152,10 +176,15 @@ app.addEventListener('click', (e) => {
     }
     return;
   }
-  if (d.tutup !== undefined) return $('tirai')!.classList.remove('b');
+  if (d.tutup !== undefined) return tutupLembar();
   if (b.id === 'aturan') return bukaAturan();
   if (d.isibot !== undefined) return void klien.kirim({ t: 'isiBot', kursi: +d.isibot });
   if (d.kosongkan !== undefined) return void klien.kirim({ t: 'kosongkan', kursi: +d.kosongkan });
+  if (d.tendang !== undefined) return tanyaTendang(+d.tendang);
+  if (d.tendangya !== undefined) {
+    tutupLembar();
+    return void klien.kirim({ t: 'tendang', kursi: +d.tendangya });
+  }
   if (d.jumlah !== undefined) return void klien.kirim({ t: 'jumlahKursi', jumlah: +d.jumlah });
   if (d.waktu !== undefined) return void klien.kirim({ t: 'waktu', arah: d.waktu === '1' ? 1 : -1 });
   const r = klien.ruang;
@@ -168,6 +197,8 @@ app.addEventListener('click', (e) => {
       return void klien.kirim({ t: 'opsi', nama: 'kartuTambahan', nilai: !r?.opsi.kartuTambahan });
     case 'op-warna':
       return void klien.kirim({ t: 'opsi', nama: 'bebasGantiWarna', nilai: !r?.opsi.bebasGantiWarna });
+    case 'op-bank':
+      return void klien.kirim({ t: 'opsi', nama: 'menangBank', nilai: !r?.opsi.menangBank });
     case 'siap':
       return void klien.kirim({ t: 'siap', siap: !r?.kursi[r.kursiSaya]?.siap });
     case 'mulai':
@@ -209,7 +240,7 @@ app.addEventListener('input', (e) => {
 });
 
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && digambar !== 'main') $('tirai')?.classList.remove('b');
+  if (e.key === 'Escape' && digambar !== 'main') tutupLembar();
 });
 
 gambar();

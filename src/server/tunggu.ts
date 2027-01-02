@@ -16,7 +16,7 @@ export const KURSI_AWAL = 4;
 export function buatRuang(kode: string, acak: number, nama: string, token: string): Ruang {
   const r: Ruang = {
     kode, tahap: 'tunggu', kursi: [], pembuat: 0, urutanPembuat: 0,
-    opsi: { bebasGantiWarna: false, kartuTambahan: false, batasWaktu: 0 },
+    opsi: { bebasGantiWarna: false, kartuTambahan: false, batasWaktu: 0, menangBank: false },
     keadaan: null, versi: 0, ronde: 0, pemenangLalu: null, acak: acak >>> 0, nomorUrut: 0, botBoleh: 0, waktu: waktuAwal(),
   };
   for (let i = 0; i < KURSI_AWAL; i++) r.kursi.push(kursiKosong());
@@ -71,6 +71,22 @@ export function kosongkan(r: Ruang, s: number, kursi: number): HasilRuang {
   return berhasil();
 }
 
+/**
+ * Pembuat ruang mengeluarkan pemain manusia lain, hanya di ruang tunggu (keputusan pemilik gim
+ * 2 Januari 2027). Kursinya menjadi kosong dan tokennya tidak berlaku lagi. Pemain itu boleh masuk
+ * lagi dengan kode ruang yang sama (8).
+ */
+export function tendang(r: Ruang, s: number, kursi: number): HasilRuang {
+  const salah = cekPembuat(r, s);
+  if (salah) return gagal(salah);
+  if (kursi === s) return gagal('Untuk keluar sendiri, tekan Keluar dari ruang.');
+  const k = r.kursi[kursi];
+  if (k?.jenis !== 'manusia') return gagal('Hanya pemain yang bisa dikeluarkan.');
+  r.kursi[kursi] = kursiKosong();
+  aturPembuat(r);
+  return berhasil({ untuk: null, teks: `${k.nama} dikeluarkan dari ruang.` });
+}
+
 /** Opsi berubah: siap pemain lain dibatalkan, dan mereka diberi tahu (8). */
 function opsiBerubah(r: Ruang, s: number, teks: string): Kabar[] {
   const kabar: Kabar[] = [];
@@ -83,13 +99,13 @@ function opsiBerubah(r: Ruang, s: number, teks: string): Kabar[] {
   return kabar;
 }
 
-export function aturOpsi(r: Ruang, s: number, nama: 'bebasGantiWarna' | 'kartuTambahan', nilai: boolean): HasilRuang {
+export function aturOpsi(r: Ruang, s: number, nama: 'bebasGantiWarna' | 'kartuTambahan' | 'menangBank', nilai: boolean): HasilRuang {
   const salah = cekPembuat(r, s);
   if (salah) return gagal(salah);
-  if (nama !== 'bebasGantiWarna' && nama !== 'kartuTambahan') return gagal('Opsi tidak dikenal.');
-  if (r.opsi[nama] === !!nilai) return berhasil();
+  if (nama !== 'bebasGantiWarna' && nama !== 'kartuTambahan' && nama !== 'menangBank') return gagal('Opsi tidak dikenal.');
+  if (!!r.opsi[nama] === !!nilai) return berhasil();
   r.opsi[nama] = !!nilai;
-  const judul = nama === 'kartuTambahan' ? 'Kartu Tambahan' : 'Bebas Ganti Warna';
+  const judul = nama === 'kartuTambahan' ? 'Kartu Tambahan' : nama === 'menangBank' ? 'Menang Bank 60' : 'Bebas Ganti Warna';
   return berhasil(...opsiBerubah(r, s, `${judul} ${nilai ? 'dinyalakan' : 'dimatikan'}.`));
 }
 

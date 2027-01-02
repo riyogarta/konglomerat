@@ -275,6 +275,11 @@ export class Klien {
         if (this.kode) hapusToken(this.o.gudang, this.kode);
         this.keDepan('');
         break;
+      case 'dikeluarkan':
+        // Dikeluarkan pembuat ruang: kursinya sudah kosong, tokennya tidak berlaku lagi.
+        if (this.kode) hapusToken(this.o.gudang, this.kode);
+        this.keDepan(PESAN_DEPAN.dikeluarkan);
+        break;
       case 'tolak':
         this.tolak(p.alasan);
         break;

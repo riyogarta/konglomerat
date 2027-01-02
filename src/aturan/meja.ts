@@ -34,13 +34,22 @@ export function warnaLengkap(p: Pemain): Warna[] {
 export function jumlahSetLengkap(p: Pemain): number {
   return p.meja.filter(lengkap).length;
 }
+/** Opsi Menang Bank: total nilai kartu di bank minimal 60 Kong (keputusan pemilik gim 2 Januari 2027). */
+export const BATAS_MENANG_BANK = 60;
+
+export const totalBank = (p: Pemain): number => p.bank.reduce((t, id) => t + nilaiKartu(id), 0);
+
+export function menangLewatBank(k: Keadaan, s: number): boolean {
+  return !!k.opsi.menangBank && totalBank(k.pemain[s]) >= BATAS_MENANG_BANK;
+}
+
 
 /** Pemain yang memenuhi syarat menang, diurutkan mulai pemain yang sedang giliran (7.1). */
 export function cekMenang(k: Keadaan): number | null {
   const n = k.pemain.length;
   for (let i = 0; i < n; i++) {
     const s = (k.giliran + i) % n;
-    if (warnaLengkap(k.pemain[s]).length >= 3) return s;
+    if (warnaLengkap(k.pemain[s]).length >= 3 || menangLewatBank(k, s)) return s;
   }
   return null;
 }

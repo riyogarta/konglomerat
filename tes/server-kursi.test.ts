@@ -179,7 +179,7 @@ describe('Ronde Baru', () => {
     expect(r.tahap).toBe('main');
   });
 
-  it('bot dan pemain yang dimainkan bot dianggap siap; Ronde Baru hanya setelah selesai', () => {
+  it('bot dianggap siap; pemain yang terputus tidak diwakili bot, kembali dalam tenggang tetap ditunggu', () => {
     const r = buatRuang('ABCD', 4, 'Riyo', 't0');
     aturJumlahKursi(r, 0, 3);
     gabung(r, 'Rani', 't1');
@@ -187,11 +187,51 @@ describe('Ronde Baru', () => {
     aturSiap(r, 1, true);
     mulai(r, 0, 0);
     expect(rondeBaru(r, 0, 0).ok).toBe(false);
-    selesaiDenganPemenang(r, 2);
     putus(r, 1, 0);
     cekPutus(r, TENGGANG_PUTUS);
+    expect(r.kursi[1].diganti).toBe(true);
+    selesaiDenganPemenang(r, 2);
+    // Bot sementara berhenti begitu permainan selesai (keputusan pemilik gim 2 Januari 2027).
+    expect(r.kursi[1].diganti).toBe(false);
+    expect(cekPutus(r, TENGGANG_PUTUS - 1)).toEqual([]);
     expect(rondeBaru(r, 0, 0).ok).toBe(true);
+    expect(r.tahap).toBe('selesai');
+    expect(gantiBot(r, 0, 1).ok).toBe(false);
+    sambung(r, 1, TENGGANG_PUTUS - 1);
+    expect(cekPutus(r, TENGGANG_PUTUS * 3)).toEqual([]);
+    expect(r.kursi[1].jenis).toBe('manusia');
+    expect(rondeBaru(r, 1, 0).ok).toBe(true);
     expect(r.tahap).toBe('main');
     expect(r.keadaan!.giliran).toBe(2);
+  });
+
+  it('layar pemenang: pemain terputus lebih dari 90 detik dianggap keluar, ronde baru langsung mulai kalau sisanya siap', () => {
+    const r = buatRuang('ABCD', 4, 'Riyo', 't0');
+    aturJumlahKursi(r, 0, 3);
+    gabung(r, 'Rani', 't1');
+    isiBot(r, 0, 2);
+    aturSiap(r, 1, true);
+    mulai(r, 0, 0);
+    selesaiDenganPemenang(r, 2);
+    expect(rondeBaru(r, 0, 0).ok).toBe(true);
+    putus(r, 1, 1000);
+    expect(cekPutus(r, 1000 + TENGGANG_PUTUS - 1)).toEqual([]);
+    const kabar = cekPutus(r, 1000 + TENGGANG_PUTUS).map((x) => x.teks);
+    expect(kabar).toEqual(['Rani terputus terlalu lama dan dianggap keluar.', 'Semua siap, ronde baru dimulai.']);
+    expect(r.kursi[1].jenis).toBe('bot');
+    expect(r.tahap).toBe('main');
+  });
+
+  it('layar pemenang tanpa pemain tersambung: tidak ada yang dianggap keluar', () => {
+    const r = buatRuang('ABCD', 4, 'Riyo', 't0');
+    aturJumlahKursi(r, 0, 2);
+    gabung(r, 'Rani', 't1');
+    aturSiap(r, 1, true);
+    mulai(r, 0, 0);
+    selesaiDenganPemenang(r, 1);
+    putus(r, 0, 0);
+    putus(r, 1, 0);
+    expect(cekPutus(r, TENGGANG_PUTUS * 5)).toEqual([]);
+    expect(r.kursi.every((c) => c.jenis === 'manusia')).toBe(true);
   });
 });

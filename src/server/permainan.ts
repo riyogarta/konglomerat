@@ -22,7 +22,7 @@ export function mulaiPermainan(r: Ruang, jam: number): void {
   const lalu = r.pemenangLalu === null ? -1 : r.kursi.findIndex((k) => k.urutan === r.pemenangLalu);
   const pertama = lalu >= 0 ? lalu : undi(r, nama.length);
   const benih = undi(r, 0x100000000);
-  r.keadaan = permainanBaru(nama, { kartuTambahan: r.opsi.kartuTambahan, bebasGantiWarna: r.opsi.bebasGantiWarna }, benih, pertama);
+  r.keadaan = permainanBaru(nama, { kartuTambahan: r.opsi.kartuTambahan, bebasGantiWarna: r.opsi.bebasGantiWarna, menangBank: !!r.opsi.menangBank }, benih, pertama);
   r.tahap = 'main';
   r.ronde++;
   r.versi++;
@@ -32,6 +32,7 @@ export function mulaiPermainan(r: Ruang, jam: number): void {
     k.siapRonde = false;
     k.mintaKembali = false;
     k.botGiliran = -1;
+    k.putusSejak = null;
     // Pemain yang tidak tersambung saat permainan dimulai langsung dimainkan bot sementara.
     k.diganti = k.jenis === 'manusia' && !k.terhubung;
   }
@@ -66,7 +67,19 @@ export function pasangKeadaan(r: Ruang, k: Keadaan, jam: number): Kabar[] {
   if (k.fase === 'selesai') {
     r.tahap = 'selesai';
     r.pemenangLalu = k.pemenang === null ? null : r.kursi[k.pemenang].urutan;
-    for (const c of r.kursi) c.siapRonde = false;
+    for (const c of r.kursi) {
+      c.siapRonde = false;
+      // Bot sementara berhenti begitu permainan selesai. Di layar pemenang tidak ada yang
+      // mewakili pemain manusia: hanya pemain itu sendiri yang bisa menekan Ronde Baru
+      // (keputusan pemilik gim 2 Januari 2027).
+      if (c.jenis === 'manusia') {
+        c.diganti = false;
+        c.mintaKembali = false;
+        c.botGiliran = -1;
+        // Pemain yang sedang terputus mulai dihitung tenggangnya dari saat permainan selesai.
+        c.putusSejak = c.terhubung ? null : jam;
+      }
+    }
     if (k.pemenang !== null) kabar.push({ untuk: null, teks: `${r.kursi[k.pemenang].nama} menang!` });
   }
   perbaruiWaktu(r, jam);
@@ -140,28 +153,35 @@ export function aturBerhenti(r: Ruang, jam: number): Kabar[] {
   return [];
 }
 
-/** Lama sambungan boleh putus sebelum kursinya dimainkan bot (keputusan pemilik gim 2 Januari 2027). */
-export const TENGGANG_PUTUS = 20_000;
+/**
+ * Lama sambungan boleh putus (keputusan pemilik gim 2 Januari 2027). Selama permainan, sesudahnya
+ * kursi dimainkan bot sementara. Di layar pemenang, sesudahnya pemain dianggap keluar.
+ */
+export const TENGGANG_PUTUS = 90_000;
 
 /**
- * Pemain putus koneksi. Selama permainan kursinya dimainkan bot sementara (8),
- * tetapi baru setelah TENGGANG_PUTUS tanpa sambungan (lihat cekPutus).
+ * Pemain putus koneksi. Selama permainan berjalan kursinya dimainkan bot sementara (8), dan di
+ * layar pemenang ia dianggap keluar, tetapi keduanya baru setelah TENGGANG_PUTUS (lihat cekPutus).
  */
 export function putus(r: Ruang, s: number, jam: number): Kabar[] {
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia' || !c.terhubung) return [];
   c.terhubung = false;
-  if (r.tahap !== 'tunggu' && !c.diganti) c.putusSejak = jam;
+  if ((r.tahap === 'main' && !c.diganti) || r.tahap === 'selesai') c.putusSejak = jam;
   aturPembuat(r);
   return aturBerhenti(r, jam);
 }
 
-/** Kursi yang putus lebih lama dari tenggang mulai dimainkan bot sementara. */
+/**
+ * Kursi yang putus lebih lama dari tenggang: selama permainan mulai dimainkan bot sementara,
+ * di layar pemenang dianggap keluar. Di ruang tunggu tidak ada apa-apa.
+ */
 export function cekPutus(r: Ruang, jam: number): Kabar[] {
+  if (r.tahap === 'selesai') return cekPutusSelesai(r, jam);
   const kabar: Kabar[] = [];
   for (const c of r.kursi) {
     if (c.jenis !== 'manusia' || c.putusSejak == null) continue;
-    if (c.terhubung || c.diganti || r.tahap === 'tunggu') {
+    if (c.terhubung || c.diganti || r.tahap !== 'main') {
       c.putusSejak = null;
       continue;
     }
@@ -177,9 +197,33 @@ export function cekPutus(r: Ruang, jam: number): Kabar[] {
   return kabar;
 }
 
+/**
+ * Layar pemenang: pemain yang terputus lebih dari TENGGANG_PUTUS dianggap keluar, seperti menekan Keluar
+ * (keputusan pemilik gim 2 Januari 2027). Hanya kalau masih ada pemain manusia tersambung; ruang yang
+ * sepi diurus aturan 5 menit. Kalau semua yang tersisa sudah siap, ronde baru langsung dimulai.
+ */
+function cekPutusSelesai(r: Ruang, jam: number): Kabar[] {
+  const kabar: Kabar[] = [];
+  if (!adaManusiaTerhubung(r)) return kabar;
+  r.kursi.forEach((c, i) => {
+    if (c.jenis !== 'manusia' || c.putusSejak == null) return;
+    if (c.terhubung) {
+      c.putusSejak = null;
+      return;
+    }
+    if (jam < c.putusSejak + TENGGANG_PUTUS) return;
+    r.kursi[i] = { ...kursiBot(r), nama: c.nama, pengganti: true, ingat: c.ingat };
+    kabar.push({ untuk: null, teks: `${c.nama} terputus terlalu lama dan dianggap keluar.` });
+  });
+  if (!kabar.length) return kabar;
+  aturPembuat(r);
+  kabar.push(...mulaiKalauSiap(r, jam));
+  return kabar;
+}
+
 /** Saat tenggang putus terdekat berakhir, atau null. */
 export function tenggangBerikut(r: Ruang): number | null {
-  if (r.tahap === 'tunggu' || berhenti(r)) return null;
+  if (r.tahap === 'selesai' ? !adaManusiaTerhubung(r) : r.tahap !== 'main' || berhenti(r)) return null;
   let t: number | null = null;
   for (const c of r.kursi) {
     if (c.jenis !== 'manusia' || c.putusSejak == null || c.terhubung || c.diganti) continue;
@@ -221,10 +265,10 @@ export function ambilKembali(r: Ruang, s: number): HasilRuang {
   return berhasil(...kabar);
 }
 
-/** Pembuat ruang mengganti pemain yang diam dengan bot sementara (8). */
+/** Pembuat ruang mengganti pemain yang diam dengan bot sementara (8). Hanya selama permainan berjalan. */
 export function gantiBot(r: Ruang, s: number, target: number, jam = 0): HasilRuang {
   if (r.pembuat !== s) return gagal('Hanya pembuat ruang yang bisa mengganti pemain.');
-  if (r.tahap === 'tunggu') return gagal('Permainan belum berjalan.');
+  if (r.tahap !== 'main') return gagal('Permainan tidak sedang berjalan.');
   const c = r.kursi[target];
   if (target === s || c?.jenis !== 'manusia') return gagal('Pilih pemain lain.');
   if (c.diganti) return gagal('Pemain itu sudah dimainkan bot.');
@@ -235,10 +279,24 @@ export function gantiBot(r: Ruang, s: number, target: number, jam = 0): HasilRua
   return berhasil({ untuk: null, teks: `${c.nama} sekarang dimainkan bot.` });
 }
 
-/** Kursi ini dianggap siap Ronde Baru: bot, dimainkan bot sementara, atau sudah menekan tombolnya (8). */
+/**
+ * Kursi ini dianggap siap Ronde Baru: kursi bot, atau pemain manusia yang sudah menekan tombolnya (8).
+ * Pemain manusia yang terputus tidak diwakili bot di layar pemenang (keputusan pemilik gim 2 Januari 2027).
+ */
 export function siapRonde(r: Ruang, i: number): boolean {
   const c = r.kursi[i];
-  return c.jenis === 'bot' || c.diganti || c.siapRonde;
+  return c.jenis === 'bot' || (c.jenis === 'manusia' && c.siapRonde);
+}
+
+/** Mulai ronde baru kalau semua kursi siap dan masih ada pemain manusia. */
+function mulaiKalauSiap(r: Ruang, jam: number): Kabar[] {
+  if (!r.kursi.some((k) => k.jenis === 'manusia')) return [];
+  if (!r.kursi.every((_, i) => siapRonde(r, i))) return [];
+  // Kursi pemain yang keluar diisi bot dengan nama bot sendiri (8).
+  // Nomor urutnya tetap, supaya bot pengganti yang menang tetap jalan pertama (7.2).
+  for (const k of r.kursi) if (k.jenis === 'bot' && k.pengganti) Object.assign(k, { ...kursiBot(r), urutan: k.urutan });
+  mulaiPermainan(r, jam);
+  return [{ untuk: null, teks: 'Semua siap, ronde baru dimulai.' }];
 }
 
 /** Pemain menekan Ronde Baru. Kalau semua sudah siap, ronde baru langsung dimulai. */
@@ -246,18 +304,11 @@ export function rondeBaru(r: Ruang, s: number, jam: number): HasilRuang {
   if (r.tahap !== 'selesai') return gagal('Permainan belum selesai.');
   const c = r.kursi[s];
   if (c?.jenis !== 'manusia') return gagal('Kursi tidak dikenal.');
-  if (c.diganti) return gagal('Kursimu sedang dimainkan bot.');
   const kabar: Kabar[] = [];
   if (!c.siapRonde) {
     c.siapRonde = true;
     kabar.push({ untuk: null, teks: `${c.nama} siap main ronde lagi.` });
   }
-  if (r.kursi.every((_, i) => siapRonde(r, i))) {
-    // Kursi pemain yang keluar diisi bot dengan nama bot sendiri (8).
-    // Nomor urutnya tetap, supaya bot pengganti yang menang tetap jalan pertama (7.2).
-    for (const k of r.kursi) if (k.jenis === 'bot' && k.pengganti) Object.assign(k, { ...kursiBot(r), urutan: k.urutan });
-    mulaiPermainan(r, jam);
-    kabar.push({ untuk: null, teks: 'Semua siap, ronde baru dimulai.' });
-  }
+  kabar.push(...mulaiKalauSiap(r, jam));
   return berhasil(...kabar);
 }

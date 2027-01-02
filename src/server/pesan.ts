@@ -18,6 +18,8 @@ export interface OpsiRuang {
   bebasGantiWarna: boolean;
   kartuTambahan: boolean;
   batasWaktu: number;
+  /** Menang juga dengan bank minimal 60 Kong. Tidak ada di ruang yang disimpan sebelum opsi ini. */
+  menangBank?: boolean;
 }
 
 /** Satu kursi seperti yang dilihat semua pemain di ruang itu. */
@@ -77,8 +79,10 @@ export type PesanKlien =
   | { t: 'isiBot'; kursi: number }
   /** * Kosongkan kursi bot. */
   | { t: 'kosongkan'; kursi: number }
+  /** * Keluarkan pemain manusia lain dari ruang. Kursinya menjadi kosong. */
+  | { t: 'tendang'; kursi: number }
   /** * Nyalakan atau matikan opsi. Membatalkan siap pemain lain. */
-  | { t: 'opsi'; nama: 'bebasGantiWarna' | 'kartuTambahan'; nilai: boolean }
+  | { t: 'opsi'; nama: 'bebasGantiWarna' | 'kartuTambahan' | 'menangBank'; nilai: boolean }
   /** * Batas Waktu naik (+1) atau turun (-1) satu langkah: 0, 180, 240, 300, lalu +60. */
   | { t: 'waktu'; arah: 1 | -1 }
   /** Siap Bermain (true) atau batalkan (false). Bukan untuk pembuat ruang. */
@@ -139,7 +143,9 @@ export type PesanServer =
   /** Permintaan ditolak. Setelah langkah ditolak, server mengirim ulang 'meja' terbaru. */
   | { t: 'tolak'; alasan: string }
   /** Sudah keluar dari ruang (jawaban untuk 'keluar'). Hapus token di peramban. */
-  | { t: 'sudahKeluar' };
+  | { t: 'sudahKeluar' }
+  /** Dikeluarkan pembuat ruang. Hapus token di peramban, kembali ke layar depan dengan PESAN_DEPAN.dikeluarkan. */
+  | { t: 'dikeluarkan' };
 
 /** Jumlah baris catatan terakhir yang ikut di setiap pesan 'meja'. */
 export const BATAS_LOG = 40;
@@ -151,9 +157,11 @@ export const PESAN_DEPAN = {
   tidakAda: 'Ruang tidak ditemukan.',
   sudahMulai: 'Permainan sudah mulai.',
   penuh: 'Ruang sudah penuh.',
+  ruangHabis: 'Server sedang penuh. Coba buat ruang lagi nanti.',
   tokenSalah: 'Kursimu di ruang ini tidak ditemukan.',
   belumMasuk: 'Kamu belum masuk ruang.',
   mejaBerubah: 'Meja sudah berubah.',
   dibukaLain: 'Kursimu dibuka di tempat lain.',
+  dikeluarkan: 'Kamu dikeluarkan dari ruang oleh pembuat ruang.',
   pesanSalah: 'Pesan tidak dikenal.',
 } as const;

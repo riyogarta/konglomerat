@@ -88,6 +88,7 @@ h2 small{font:600 13px "Nunito Sans",sans-serif;color:#cdeae8}
 #kartu.kiri{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 40px),#0000);mask-image:linear-gradient(to left,#000 calc(100% - 40px),#0000)}
 #kartu.kiri.kanan{-webkit-mask-image:linear-gradient(to right,#0000,#000 40px,#000 calc(100% - 40px),#0000);mask-image:linear-gradient(to right,#0000,#000 40px,#000 calc(100% - 40px),#0000)}
 .k.kc{flex:none;width:78px;height:104px;aspect-ratio:auto;border-radius:9px;scroll-snap-align:center}
+@media(pointer:fine){#kartu{scrollbar-width:thin;scrollbar-color:#ffffff66 transparent;cursor:grab;user-select:none}#kartu.diseret{cursor:grabbing;scroll-snap-type:none}}
 .k.kc>div{display:flex;flex-direction:column}
 .k.kc>div>svg{flex:1 1 0;height:auto;min-height:0}
 .k.kc .v{top:3px;left:3px;width:21px;height:21px;font-size:13px}
