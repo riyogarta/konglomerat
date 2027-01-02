@@ -42,7 +42,7 @@ export function htmlDepan(nama: string, balik: KursiBalik[], salah: string): str
 <header>${PANORAMA_DEPAN}<h1>Konglomerat</h1><p>Rebut aset, jadilah penguasa.</p><div id="kipas" aria-hidden="true">${kipas()}</div></header>
 <main>
 <div id="balik">${htmlBalik(balik)}</div>
-<div><label for="nama">Namamu</label><input id="nama" maxlength="${PANJANG_NAMA}" autocomplete="nickname" placeholder="Misalnya Riyo" value="${esc(nama)}"></div>
+<div><label for="nama">Namamu</label><input id="nama" maxlength="${PANJANG_NAMA}" autocomplete="nickname" value="${esc(nama)}"></div>
 <button class="t p" id="buat">Buat ruang</button>
 <form id="form"><label for="kodeMasuk">Atau masuk ke ruang teman</label><div class="g"><input id="kodeMasuk" maxlength="${PANJANG_KODE}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="4 huruf"><button class="t" id="gabung">Gabung</button></div></form>
 <p id="salah" role="alert">${esc(salah)}</p>
